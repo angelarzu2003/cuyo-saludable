@@ -146,3 +146,11 @@ ion-list.card-list > :last-child ion-item {
   --border-width: 0;
   --inner-border-width: 0;
 }
+
+/* Identificación visual del modo sin conexión: las barras superiores pasan de verde a gris
+ * (AppComponent agrega la clase "app-offline" al <body> mientras no hay conexión) */
+body.app-offline ion-toolbar.ion-color-primary {
+  --ion-color-base: #64748b !important;
+  --ion-color-contrast: #ffffff !important;
+  transition: background-color 0.3s;
+}

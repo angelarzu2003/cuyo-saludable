@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { ENDPOINTS } from '../core/api-endpoints';
-import { isNetworkError } from '../core/api-error';
 import { ApiService } from '../core/api.service';
 import { SyncService } from '../core/sync.service';
 import {
@@ -26,9 +25,13 @@ export class DietService {
 
   /** Historial de evaluaciones; si se pasa cuyoId, solo las de ese cuyo. */
   async getHistory(cuyoId?: number): Promise<EvaluationSummary[]> {
-    const path = cuyoId ? ENDPOINTS.cuyoEvaluations(cuyoId) : ENDPOINTS.evaluations;
+    const realId = cuyoId ? this.sync.resolveId(cuyoId) : undefined;
+    if (realId !== undefined && realId < 0) {
+      return []; // cuyo creado offline: aún no tiene historial en el servidor
+    }
+    const path = realId ? ENDPOINTS.cuyoEvaluations(realId) : ENDPOINTS.evaluations;
     const data = await this.api.getCached<EvaluationListResponse>(path);
-    return data.evaluations;
+    return this.sync.applyToEvaluations(data.evaluations);
   }
 
   async getEvaluation(id: number): Promise<EvaluationDetail> {
@@ -41,19 +44,13 @@ export class DietService {
    * Sin conexión, la deja en la cola offline y devuelve null (se evaluará al reconectar).
    */
   async evaluate(request: EvaluationRequest, cuyoName: string): Promise<EvaluationDetail | null> {
-    try {
-      const data = await this.api.post<EvaluationResponse>(ENDPOINTS.evaluations, request);
-      return data.evaluation;
-    } catch (error) {
-      if (isNetworkError(error)) {
-        this.sync.enqueue(request, cuyoName);
-        return null;
-      }
-      throw error;
-    }
+    const data = await this.sync.run<EvaluationResponse>({ type: 'evaluation:create', data: request, label: cuyoName });
+    return data?.evaluation ?? null;
   }
 
-  async deleteEvaluation(id: number): Promise<void> {
-    await this.api.delete(ENDPOINTS.evaluation(id));
+  /** Devuelve true si quedó pendiente de eliminar en el servidor (sin conexión). */
+  async deleteEvaluation(id: number, label: string): Promise<boolean> {
+    const data = await this.sync.run({ type: 'evaluation:delete', evaluation_id: id, label });
+    return data === null;
   }
 }

@@ -4,4 +4,5 @@ export * from './api.interface';
 export * from './cuyo.interface';
 export * from './evaluation.interface';
 export * from './food.interface';
+export * from './sync.interface';
 export * from './user.interface';

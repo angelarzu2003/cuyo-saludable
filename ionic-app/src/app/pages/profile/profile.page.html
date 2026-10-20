@@ -1,7 +1,11 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-title>👤 Perfil</ion-title>
+    <ion-buttons slot="end">
+      <app-connection-status />
+    </ion-buttons>
   </ion-toolbar>
+  <app-offline-banner />
 </ion-header>
 
 <ion-content class="ion-padding">
@@ -13,29 +17,66 @@
       <p>{{ user()?.email }}</p>
     </div>
 
-    <!-- Conexión y sincronización (operación offline) -->
-    <h2 class="section-title">Conexión</h2>
+    <!-- Conexión y sincronización (información local <-> remota) -->
+    <h2 class="section-title">Conexión y sincronización</h2>
     <ion-list class="card-list">
       <ion-item>
         <ion-icon slot="start" [name]="connectivity.isOnline() ? 'cloud-done-outline' : 'cloud-offline-outline'"></ion-icon>
-        <ion-label>Estado</ion-label>
+        <ion-label>
+          Estado
+          <p>
+            @if (connectivity.isOnline()) {
+              Conectado con el servidor
+            } @else {
+              {{ connectivity.reason() === 'servidor' ? 'El servidor no responde' : 'El dispositivo no tiene internet' }}
+              desde las {{ connectivity.changedAt() | date: 'HH:mm' }}
+            }
+          </p>
+        </ion-label>
         <ion-badge slot="end" [color]="connectivity.isOnline() ? 'success' : 'warning'">
           {{ connectivity.isOnline() ? 'En línea' : 'Sin conexión' }}
         </ion-badge>
       </ion-item>
       <ion-item>
+        <ion-icon slot="start" name="time"></ion-icon>
+        <ion-label>Última sincronización</ion-label>
+        <ion-note slot="end">{{ (sync.lastSyncAt() | date: 'dd/MM/yyyy HH:mm') ?? 'Nunca' }}</ion-note>
+      </ion-item>
+      <ion-item>
         <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
-        <ion-label>Evaluaciones pendientes</ion-label>
-        <ion-note slot="end">{{ sync.pending().length }}</ion-note>
+        <ion-label>Cambios por sincronizar</ion-label>
+        <ion-badge slot="end" [color]="sync.queue().length > 0 ? 'warning' : 'medium'">{{ sync.queue().length }}</ion-badge>
       </ion-item>
     </ion-list>
-    <ion-button
-      expand="block"
-      fill="outline"
-      [disabled]="sync.pending().length === 0 || sync.isSyncing()"
-      (click)="sync.sync()"
-    >
-      <ion-icon slot="start" name="sync-outline"></ion-icon>
+
+    <!-- Cola de cambios hechos sin conexión, en el orden en que se enviarán -->
+    @if (sync.queue().length > 0) {
+      <p class="hint">Se enviarán en este orden al recuperar la conexión. Desliza uno hacia la izquierda para descartarlo.</p>
+      <ion-list class="card-list">
+        @for (op of sync.queue(); track op.local_id) {
+          <ion-item-sliding>
+            <ion-item>
+              <ion-icon slot="start" [name]="labels[op.type].icon" color="warning"></ion-icon>
+              <ion-label>
+                <h3>{{ labels[op.type].text }}</h3>
+                <p>{{ op.label }} · {{ op.created_at | date: 'dd/MM HH:mm' }}</p>
+              </ion-label>
+              <ion-badge slot="end" color="warning">Pendiente</ion-badge>
+            </ion-item>
+            <ion-item-options side="end">
+              <ion-item-option color="danger" (click)="sync.discard(op.local_id)">Descartar</ion-item-option>
+            </ion-item-options>
+          </ion-item-sliding>
+        }
+      </ion-list>
+    }
+
+    <ion-button expand="block" fill="outline" [disabled]="sync.isSyncing()" (click)="syncNow()">
+      @if (sync.isSyncing()) {
+        <ion-spinner slot="start" name="crescent"></ion-spinner>
+      } @else {
+        <ion-icon slot="start" name="sync-outline"></ion-icon>
+      }
       {{ sync.isSyncing() ? 'Sincronizando...' : 'Sincronizar ahora' }}
     </ion-button>
 

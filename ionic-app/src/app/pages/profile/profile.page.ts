@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,11 +9,14 @@ import { NotifyService } from '../../core/notify.service';
 import { SessionService } from '../../core/session.service';
 import { SyncService } from '../../core/sync.service';
 import { AuthService } from '../../services/auth.service';
+import { ConnectionStatusComponent } from '../../shared/connection-status.component';
+import { OfflineBannerComponent } from '../../shared/offline-banner.component';
+import { OPERATION_LABELS } from '../../shared/operation-labels';
 
 /** Datos del usuario, estado de conexión/sincronización, servidor y cierre de sesión. */
 @Component({
   selector: 'app-profile',
-  imports: [IonicModule, FormsModule],
+  imports: [IonicModule, FormsModule, DatePipe, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './profile.page.html',
 })
 export class ProfilePage {
@@ -25,10 +29,25 @@ export class ProfilePage {
   readonly user = inject(SessionService).user;
   readonly connectivity = inject(ConnectivityService);
   readonly sync = inject(SyncService);
-  readonly appVersion = '1.2.0';
+  readonly labels = OPERATION_LABELS;
+  readonly appVersion = '1.3.0';
 
   serverUrl = this.api.baseUrl();
   isTesting = signal(false);
+
+  /** Sube los cambios pendientes y descarga los datos del servidor. Si no hay conexión, la verifica primero. */
+  async syncNow() {
+    if (!this.connectivity.isOnline() && !(await this.connectivity.check())) {
+      await this.notify.info('📴 Sigues sin conexión. Se sincronizará solo cuando vuelva');
+      return;
+    }
+    const hadPending = this.sync.queue().length > 0;
+    await this.sync.sync({ refresh: true });
+    // Si había pendientes, SyncService ya avisó cuántos se enviaron
+    if (!hadPending) {
+      await this.notify.success('☁️ Información actualizada desde el servidor');
+    }
+  }
 
   async saveServerUrl() {
     this.api.setBaseUrl(this.serverUrl);
@@ -50,10 +69,10 @@ export class ProfilePage {
   }
 
   async confirmLogout() {
-    const pending = this.sync.pending().length;
+    const pending = this.sync.queue().length;
     const alert = await this.alertController.create({
       header: '¿Cerrar sesión?',
-      message: pending > 0 ? `Tienes ${pending} evaluación(es) sin sincronizar que se perderán.` : undefined,
+      message: pending > 0 ? `Tienes ${pending} cambio(s) sin sincronizar que se perderán.` : undefined,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         { text: 'Cerrar sesión', role: 'destructive', handler: () => this.logout() },

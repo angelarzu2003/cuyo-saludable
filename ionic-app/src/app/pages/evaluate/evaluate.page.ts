@@ -4,9 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { NotifyService } from '../../core/notify.service';
+import { SyncService } from '../../core/sync.service';
 import { CuyoService } from '../../services/cuyo.service';
 import { DietService } from '../../services/diet.service';
 import { DietResultComponent } from '../../shared/diet-result.component';
+import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { CartItem, Cuyo, EvaluationDetail, Food, FoodSection } from '../../interfaces';
 
@@ -24,7 +26,7 @@ const SECTIONS: Omit<FoodSection, 'foods'>[] = [
 
 @Component({
   selector: 'app-evaluate',
-  imports: [IonicModule, FormsModule, RouterLink, DietResultComponent, OfflineBannerComponent],
+  imports: [IonicModule, FormsModule, RouterLink, DietResultComponent, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './evaluate.page.html',
   styleUrls: ['./evaluate.page.scss'],
 })
@@ -32,6 +34,7 @@ export class EvaluatePage implements OnInit {
   private cuyoService = inject(CuyoService);
   private dietService = inject(DietService);
   private notify = inject(NotifyService);
+  private sync = inject(SyncService);
 
   // --- Estado de la pantalla ---
   sections = signal<FoodSection[]>([]);
@@ -56,6 +59,9 @@ export class EvaluatePage implements OnInit {
           this.cuyoId.set(cuyoId);
         }
       });
+
+    // Tras sincronizar, un cuyo creado offline ya tiene su id real
+    this.sync.synced$.pipe(takeUntilDestroyed()).subscribe(() => this.loadCuyos());
   }
 
   async ngOnInit() {
@@ -75,9 +81,17 @@ export class EvaluatePage implements OnInit {
   }
 
   /** Recarga la lista de cuyos al entrar (por si se registró uno nuevo). */
-  async ionViewWillEnter() {
+  ionViewWillEnter() {
+    this.loadCuyos();
+  }
+
+  private async loadCuyos() {
     try {
       this.cuyos.set(await this.cuyoService.list());
+      const selected = this.cuyoId();
+      if (selected) {
+        this.cuyoId.set(this.sync.resolveId(selected));
+      }
     } catch (error) {
       await this.notify.error(error);
     }

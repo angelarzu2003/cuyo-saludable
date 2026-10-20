@@ -1,6 +1,9 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-title>🕒 Historial</ion-title>
+    <ion-buttons slot="end">
+      <app-connection-status />
+    </ion-buttons>
   </ion-toolbar>
   <app-offline-banner />
 </ion-header>
@@ -12,15 +15,15 @@
 
   <div class="page">
     <!-- Evaluaciones hechas sin conexión (cola offline) -->
-    @if (sync.pending().length > 0) {
+    @if (sync.pendingEvaluations().length > 0) {
       <h2 class="section-title">Pendientes de sincronizar</h2>
       <ion-list class="card-list">
-        @for (item of sync.pending(); track item.local_id) {
+        @for (item of sync.pendingEvaluations(); track item.local_id) {
           <ion-item-sliding>
             <ion-item>
               <ion-icon slot="start" name="cloud-upload-outline" color="warning"></ion-icon>
               <ion-label>
-                <h3>{{ item.cuyo_name }}</h3>
+                <h3>{{ item.label }}</h3>
                 <p>{{ item.created_at | date: 'dd/MM/yyyy HH:mm' }} · se evaluará al reconectar</p>
               </ion-label>
               <ion-badge slot="end" color="warning">Pendiente</ion-badge>
@@ -31,7 +34,7 @@
           </ion-item-sliding>
         }
       </ion-list>
-      <ion-button expand="block" fill="outline" [disabled]="sync.isSyncing()" (click)="sync.sync()">
+      <ion-button expand="block" fill="outline" [disabled]="sync.isSyncing()" (click)="sync.sync({ refresh: true })">
         <ion-icon slot="start" name="sync-outline"></ion-icon>
         Sincronizar ahora
       </ion-button>

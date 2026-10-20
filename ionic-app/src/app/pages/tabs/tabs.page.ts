@@ -22,14 +22,18 @@ import { SyncService } from '../../core/sync.service';
         <ion-tab-button tab="historial">
           <ion-icon name="time"></ion-icon>
           <ion-label>Historial</ion-label>
-          @if (sync.pending().length > 0) {
-            <ion-badge color="warning">{{ sync.pending().length }}</ion-badge>
+          @if (sync.pendingEvaluations().length > 0) {
+            <ion-badge color="warning">{{ sync.pendingEvaluations().length }}</ion-badge>
           }
         </ion-tab-button>
 
         <ion-tab-button tab="perfil">
           <ion-icon name="person-circle"></ion-icon>
           <ion-label>Perfil</ion-label>
+          <!-- Total de cambios sin sincronizar (el detalle está en Perfil) -->
+          @if (sync.queue().length > 0) {
+            <ion-badge color="warning">{{ sync.queue().length }}</ion-badge>
+          }
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>

@@ -1,13 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AlertController, IonicModule } from '@ionic/angular/lazy';
 import { ApiError } from '../../core/api-error';
 import { LoadingService } from '../../core/loading.service';
 import { NotifyService } from '../../core/notify.service';
+import { SyncService } from '../../core/sync.service';
 import { CuyoService } from '../../services/cuyo.service';
 import { DietService } from '../../services/diet.service';
 import { AgePipe } from '../../shared/age.pipe';
+import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { Cuyo, EvaluationSummary } from '../../interfaces';
 import { HEALTH_LEVELS } from '../../shared/health-levels';
@@ -15,7 +18,7 @@ import { HEALTH_LEVELS } from '../../shared/health-levels';
 /** Datos de un cuyo, su historial de dietas y acciones (evaluar, editar, eliminar). */
 @Component({
   selector: 'app-cuyo-detail',
-  imports: [IonicModule, RouterLink, DatePipe, AgePipe, OfflineBannerComponent],
+  imports: [IonicModule, RouterLink, DatePipe, AgePipe, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './cuyo-detail.page.html',
 })
 export class CuyoDetailPage {
@@ -25,6 +28,7 @@ export class CuyoDetailPage {
   private loading = inject(LoadingService);
   private alertController = inject(AlertController);
   private router = inject(Router);
+  private sync = inject(SyncService);
 
   readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
   readonly levels = HEALTH_LEVELS;
@@ -32,11 +36,21 @@ export class CuyoDetailPage {
   cuyo = signal<Cuyo | null>(null);
   evaluations = signal<EvaluationSummary[]>([]);
 
+  constructor() {
+    this.sync.synced$.pipe(takeUntilDestroyed()).subscribe(() => this.load());
+  }
+
   ionViewWillEnter() {
     this.load();
   }
 
   async load() {
+    // Cuyo creado offline que ya se sincronizó: se cambia a la URL con su id real
+    const realId = this.sync.resolveId(this.id);
+    if (realId !== this.id) {
+      this.router.navigate(['/tabs/cuyos', realId], { replaceUrl: true });
+      return;
+    }
     try {
       const [cuyo, evaluations] = await Promise.all([
         this.cuyoService.get(this.id),
@@ -72,8 +86,11 @@ export class CuyoDetailPage {
 
   private async delete() {
     try {
-      await this.loading.run('Eliminando cuyo...', () => this.cuyoService.remove(this.id));
-      await this.notify.success('Cuyo eliminado');
+      const name = this.cuyo()?.name ?? 'Cuyo';
+      const queued = await this.loading.run('Eliminando cuyo...', () => this.cuyoService.remove(this.id, name));
+      await (queued
+        ? this.notify.info('💾 Eliminado en el dispositivo. Se eliminará del servidor al recuperar la conexión')
+        : this.notify.success('Cuyo eliminado'));
       this.router.navigateByUrl('/tabs/cuyos', { replaceUrl: true });
     } catch (error) {
       await this.notify.error(error);

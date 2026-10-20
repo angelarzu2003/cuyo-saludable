@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { addIcons } from 'ionicons';
 import {
@@ -21,6 +21,7 @@ import {
   time,
   trashOutline,
 } from 'ionicons/icons';
+import { ConnectivityService } from './core/connectivity.service';
 import { LoadingService } from './core/loading.service';
 import { SyncService } from './core/sync.service';
 
@@ -41,8 +42,12 @@ export class AppComponent {
       removeCircleOutline, syncOutline, time, trashOutline,
     });
 
-    // Al abrir la app se intenta enviar lo que haya quedado pendiente sin conexión
-    inject(SyncService).sync();
+    // Al abrir la app: envía lo que quedó pendiente y actualiza la copia local
+    inject(SyncService).sync({ refresh: true });
+
+    // Identificación visual: sin conexión, las barras superiores cambian a gris (ver global.scss)
+    const connectivity = inject(ConnectivityService);
+    effect(() => document.body.classList.toggle('app-offline', !connectivity.isOnline()));
 
     // Si se publicó una versión nueva de la app, se recarga para usarla
     const swUpdate = inject(SwUpdate);

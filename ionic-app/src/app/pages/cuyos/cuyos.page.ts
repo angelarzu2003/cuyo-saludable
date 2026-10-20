@@ -1,9 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { IonicModule, RefresherCustomEvent } from '@ionic/angular/lazy';
 import { NotifyService } from '../../core/notify.service';
+import { SyncService } from '../../core/sync.service';
 import { CuyoService } from '../../services/cuyo.service';
 import { AgePipe } from '../../shared/age.pipe';
+import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { Cuyo } from '../../interfaces';
 import { HEALTH_LEVELS } from '../../shared/health-levels';
@@ -11,7 +14,7 @@ import { HEALTH_LEVELS } from '../../shared/health-levels';
 /** Lista de cuyos del usuario (READ del CRUD). */
 @Component({
   selector: 'app-cuyos',
-  imports: [IonicModule, RouterLink, AgePipe, OfflineBannerComponent],
+  imports: [IonicModule, RouterLink, AgePipe, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './cuyos.page.html',
 })
 export class CuyosPage {
@@ -21,6 +24,13 @@ export class CuyosPage {
   readonly levels = HEALTH_LEVELS;
   cuyos = signal<Cuyo[]>([]);
   isLoading = signal(true);
+
+  constructor() {
+    // Al terminar una sincronización la lista puede haber cambiado (ids reales, datos nuevos)
+    inject(SyncService)
+      .synced$.pipe(takeUntilDestroyed())
+      .subscribe(() => this.load());
+  }
 
   /** Ionic llama a este método cada vez que se entra a la página (ej. al volver de editar). */
   ionViewWillEnter() {

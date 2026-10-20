@@ -7,6 +7,7 @@ import { LoadingService } from '../../core/loading.service';
 import { NotifyService } from '../../core/notify.service';
 import { SyncService } from '../../core/sync.service';
 import { DietService } from '../../services/diet.service';
+import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { EvaluationSummary } from '../../interfaces';
 import { HEALTH_LEVELS } from '../../shared/health-levels';
@@ -14,7 +15,7 @@ import { HEALTH_LEVELS } from '../../shared/health-levels';
 /** Todas las evaluaciones: las pendientes (offline) y las guardadas en el servidor. */
 @Component({
   selector: 'app-history',
-  imports: [IonicModule, RouterLink, DatePipe, OfflineBannerComponent],
+  imports: [IonicModule, RouterLink, DatePipe, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './history.page.html',
 })
 export class HistoryPage {
@@ -61,17 +62,22 @@ export class HistoryPage {
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         // Sin esperar la promesa: la alerta se cierra y se ve el aviso "Eliminando..."
-        { text: 'Eliminar', role: 'destructive', handler: () => void this.delete(evaluation.id) },
+        { text: 'Eliminar', role: 'destructive', handler: () => void this.delete(evaluation) },
       ],
     });
     await alert.present();
   }
 
-  private async delete(id: number) {
+  private async delete(evaluation: EvaluationSummary) {
     try {
-      await this.loading.run('Eliminando evaluación...', () => this.dietService.deleteEvaluation(id));
-      this.evaluations.update((list) => list.filter((item) => item.id !== id));
-      await this.notify.success('Evaluación eliminada');
+      const label = `${evaluation.cuyo_name} (${evaluation.score} pts)`;
+      const queued = await this.loading.run('Eliminando evaluación...', () =>
+        this.dietService.deleteEvaluation(evaluation.id, label),
+      );
+      this.evaluations.update((list) => list.filter((item) => item.id !== evaluation.id));
+      await (queued
+        ? this.notify.info('💾 Se eliminará del servidor al recuperar la conexión')
+        : this.notify.success('Evaluación eliminada'));
     } catch (error) {
       await this.notify.error(error);
     }

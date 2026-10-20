@@ -2,10 +2,10 @@
 
 | Campo            | Detalle                                                                 |
 |------------------|-------------------------------------------------------------------------|
-| Proyecto         | Cuyo Saludable v1.2.0 (Ionic + Angular, PHP, MySQL)                     |
+| Proyecto         | Cuyo Saludable v1.3.0 (Ionic + Angular, PHP, MySQL)                     |
 | Estudiante       | Angel Arzu Herrera Sierra                                               |
 | Herramienta de IA| **Claude Code** (modelo Claude Opus 5.5, de Anthropic), extensión de VS Code |
-| Periodo          | 23/09/2026 – 15/10/2026                                                 |
+| Periodo          | 23/09/2026 – 20/10/2026                                                 |
 
 ## Metodología de trabajo
 
@@ -270,6 +270,59 @@ La IA revisó cada captura antes de darla por buena:
 ### Verificación
 - `ng test`: **5 archivos, 18 pruebas aprobadas**. `ng lint` sin errores. `ng build` regeneró `app/`.
 - Recorrido automatizado de **27 pasos** completo, con **0 errores de JavaScript** en la página.
+
+---
+
+## Sesión 7 — 20/10/2026 · Información local y remota: persistencia, sincronización y modo offline (Unidades I + II)
+
+### Petición del estudiante (prompt textual)
+> *"Integra los siguientes requerimientos a este proyecto, osea, quiero que el proyecto tenga los siguientes caracteristicas que salen a continuacion: Integrar los conocimientos de las unidades I y II para mantener información local y remota. Entregarán: Persistencia local. Consulta remota. Sincronización de información. Manejo de pérdida de Internet. Recuperación de conexión. Identificación visual de estado offline/online. Diagrama del proceso de sincronización."*
+
+### Análisis de la IA: qué había y qué faltaba (v1.2.0)
+| Requisito | Estado encontrado |
+|---|---|
+| Persistencia local | **Parcial:** caché de lecturas y cola solo para evaluaciones |
+| Consulta remota | Cumplido (API REST con `HttpClient`) |
+| Sincronización | **Parcial:** solo se subían evaluaciones. No había descarga completa, ni ids temporales, ni protección contra duplicados |
+| Pérdida de internet | **Parcial:** crear, editar o eliminar cuyos daba error sin conexión. No se distinguía "sin internet" de "servidor apagado" |
+| Recuperación de conexión | **Débil:** dependía del evento `online` del navegador, que no detecta cuándo vuelve el servidor |
+| Indicador visual | **Parcial:** solo una franja amarilla al estar offline. Nada al estar en línea ni al sincronizar |
+| Diagrama de sincronización | **Faltaba** |
+
+### Qué hizo la IA
+1. **Cola de operaciones (patrón *outbox*):** `SyncService.run()` envía directo si hay conexión. Si no, guarda el cambio en `localStorage` y la app lo muestra como hecho ("Sin sincronizar"). Funciona para los 5 tipos de escritura: crear, editar y eliminar cuyos; crear y eliminar evaluaciones.
+2. **Ids temporales negativos** para los cuyos creados offline. Al sincronizar se reemplazan por el id real en el resto de la cola, y la pantalla abierta cambia a la URL nueva.
+3. **Compactación de la cola:** crear y luego editar = una sola creación; crear y luego eliminar = nada que enviar; varias ediciones = solo la última.
+4. **Idempotencia (backend):** columna `client_id` en `cuyos` y `evaluations`. Si la respuesta se pierde y la app reintenta, el servidor responde `200` con el registro que ya existe. Incluye `sql/migracion_v1.3.0.sql` para no perder datos.
+5. **Sincronización en dos fases:** subida en orden y luego descarga (`GET /cuyos`, `/evaluations`, `/foods` + ficha e historial de cada cuyo). Se ejecuta al iniciar sesión, al abrir la app, al reconectar, cada 30 s si hay pendientes y manualmente.
+6. **Detección de conexión:** `ConnectivityService` distingue "Sin internet" (evento `offline`) de "Servidor no disponible" (petición sin respuesta) y usa un **latido** `GET /health` cada 10 s, sin barra de carga, para detectar la recuperación.
+7. **Indicadores visuales:** indicador en la barra superior de todas las páginas (verde / ámbar / azul + número de pendientes), barra gris sin conexión, franja naranja / azul / verde, insignias "Sin sincronizar", contadores en las pestañas y panel "Conexión y sincronización" en Perfil con la cola detallada.
+8. **Migración automática** de las evaluaciones que hubieran quedado pendientes en la cola de la v1.2.
+9. **Documento [`SINCRONIZACION.md`](SINCRONIZACION.md)** con 4 diagramas Mermaid (proceso completo, secuencia de ejemplo, estados de la conexión y componentes) y **18 capturas** generadas con `docs/sincronizacion/generar-evidencias-sync.mjs`.
+
+### Decisiones técnicas
+| Decisión | Por qué |
+|---|---|
+| Seguir con `localStorage` en vez de IndexedDB | El volumen de datos es pequeño (KB), la API es síncrona y simple de probar, y ya estaba encapsulado en `StorageService` |
+| "Gana la última escritura" en conflictos | Es predecible y suficiente para un usuario con sus propios cuyos. La fusión campo por campo sería desproporcionada |
+| Si hay cola, las escrituras nuevas también se encolan | Garantiza el orden. Sin esto, una edición en línea podría ser sobrescrita después por una edición vieja que seguía en la cola |
+| 404 al eliminar = sincronizado | El objetivo ("que no exista") ya se cumple |
+| Confirmar la reconexión con `/health` | El evento `online` del navegador solo indica que hay red, no que el servidor responda |
+
+### Problemas encontrados y cómo se resolvieron
+| Problema | Cómo se detectó | Solución |
+|---|---|---|
+| El aviso verde "Conexión restablecida" nunca se veía | Recorrido con Playwright (paso 14) | Duraba 4 s desde la reconexión, pero la sincronización tarda más. Ahora se muestra **al terminar** de sincronizar (`SyncService.justReconnected`) |
+| En el servidor de pruebas, la ficha de un cuyo se quedaba cargando | Captura de error + script de diagnóstico | No era un error de la app: en `php -S`, `filter_input(INPUT_GET)` no ve los parámetros que agrega el *router*. Se ajustó **solo la copia de prueba**. Con Apache `mod_rewrite` sí funciona |
+| No aparecía el toast "Sin conexión" en el recorrido | Script de diagnóstico | El script bloquea el Service Worker, y `ion-toast` se descarga la primera vez que se usa. Igual que en la Sesión 6, el script ahora precarga los archivos como lo haría el Service Worker |
+| La pestaña "Mis cuyos" seguía mostrando el detalle abierto antes | Error de Playwright | Ionic conserva la pila de cada pestaña; el script toca dos veces la pestaña para volver a la raíz |
+
+Para no tocar la base `cuyo_app` del estudiante, las pruebas se hicieron en una base aparte (`cuyo_app_test`) con el servidor integrado de PHP en el puerto 8099.
+
+### Verificación
+- `ng test`: **6 archivos, 36 pruebas aprobadas** (las de `SyncService` pasaron de 4 a 16; 4 nuevas de `ConnectivityService` y 2 de `ApiService`). `ng lint` sin errores. `ng build` regeneró `app/`. `php -l` sin errores.
+- `curl`: mismo `client_id` dos veces → `201` y luego `200` con el mismo id; `client_id` inválido → `400`; sin `client_id` → igual que antes.
+- **Recorrido automatizado de 18 pasos:** en línea → sin internet (leer, editar, crear, evaluar, eliminar) → servidor apagado → recargar la app → recuperación → sincronización → respuesta perdida y reintento. Al final se verificó contra la API: cada registro existe **una sola vez**, los cambios llegaron y la cola quedó vacía.
 
 ---
 

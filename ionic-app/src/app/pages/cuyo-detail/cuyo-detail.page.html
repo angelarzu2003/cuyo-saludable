@@ -5,6 +5,7 @@
     </ion-buttons>
     <ion-title>{{ cuyo()?.name ?? 'Cuyo' }}</ion-title>
     <ion-buttons slot="end">
+      <app-connection-status />
       <ion-button [routerLink]="['/tabs/cuyos', id, 'editar']" aria-label="Editar">
         <ion-icon slot="icon-only" name="create-outline"></ion-icon>
       </ion-button>
@@ -23,7 +24,11 @@
         <p>
           {{ cuyo.sex === 'hembra' ? '♀ Hembra' : '♂ Macho' }} · {{ cuyo.age_months | age }} · {{ cuyo.weight_g }} g
         </p>
-        @if (cuyo.last_level) {
+        @if (cuyo.pending_sync) {
+          <ion-badge color="warning">
+            <ion-icon name="cloud-upload-outline"></ion-icon> Cambios sin sincronizar
+          </ion-badge>
+        } @else if (cuyo.last_level) {
           <ion-badge [color]="levels[cuyo.last_level].color">
             Última dieta: {{ cuyo.last_score }} pts
           </ion-badge>
@@ -49,7 +54,9 @@
           }
         </ion-list>
       } @else {
-        <p class="empty-state">Todavía no has evaluado su dieta.</p>
+        <p class="empty-state">
+          {{ id < 0 ? 'Su historial aparecerá cuando se sincronice con el servidor.' : 'Todavía no has evaluado su dieta.' }}
+        </p>
       }
 
       <ion-button expand="block" fill="outline" color="danger" class="ion-margin-top" (click)="confirmDelete()">

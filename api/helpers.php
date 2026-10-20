@@ -3,7 +3,7 @@
 // Funciones compartidas por todos los endpoints
 // =========================================
 
-const API_VERSION = '1.1.0';
+const API_VERSION = '1.3.0';
 
 // Cualquier error no controlado (ej. falla de MySQL) se responde como JSON 500,
 // sin mostrar detalles internos al cliente. El detalle queda en el log de PHP.
@@ -73,6 +73,23 @@ function query_id(string $name = 'id'): ?int
 function require_query_id(): int
 {
     return query_id() ?? error_response(400, 'Falta el parámetro id');
+}
+
+/**
+ * client_id opcional que la app genera (UUID) para cada operación hecha sin conexión.
+ * Si la app reenvía la misma operación (ej. se perdió la respuesta), el servidor la reconoce
+ * y no la duplica (idempotencia). Responde 400 si el formato no es válido.
+ */
+function client_id(array $data): ?string
+{
+    $clientId = $data['client_id'] ?? null;
+    if ($clientId === null || $clientId === '') {
+        return null;
+    }
+    if (!is_string($clientId) || !preg_match('/^[A-Za-z0-9-]{8,36}$/', $clientId)) {
+        error_response(400, 'El client_id no es válido');
+    }
+    return $clientId;
 }
 
 /** Extrae el token del header "Authorization: Bearer <token>". */

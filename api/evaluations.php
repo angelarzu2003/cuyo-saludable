@@ -7,7 +7,8 @@
 // GET    /api/cuyos/3/evaluations        -> Historial de un cuyo (= ?cuyo_id=3)
 // GET    /api/evaluations/7              -> Detalle: alimentos elegidos + recomendaciones
 // POST   /api/evaluations                -> Evalúa una dieta y la guarda
-//                       Body: { "cuyo_id": 3, "items": [{ "food_id": 1, "quantity": 2 }, ...] }
+//                       Body: { "cuyo_id": 3, "items": [{ "food_id": 1, "quantity": 2 }, ...], "client_id"? }
+//                       Si el client_id ya existe (reintento de la sincronización), devuelve 200 con la evaluación ya creada
 // DELETE /api/evaluations/7              -> Elimina una evaluación
 // =========================================
 
@@ -63,6 +64,20 @@ function create_evaluation(PDO $pdo, int $userId): never
     $data = read_json_body();
     $cuyoId = filter_var($data['cuyo_id'] ?? null, FILTER_VALIDATE_INT);
     $items = $data['items'] ?? [];
+    $clientId = client_id($data);
+
+    // Reintento de una evaluación offline que ya se guardó: se devuelve la misma, sin duplicarla
+    if ($clientId) {
+        $stmt = $pdo->prepare(
+            'SELECT e.id FROM evaluations e JOIN cuyos c ON c.id = e.cuyo_id
+             WHERE c.user_id = :user_id AND e.client_id = :client_id'
+        );
+        $stmt->execute(['user_id' => $userId, 'client_id' => $clientId]);
+        $existingId = $stmt->fetchColumn();
+        if ($existingId) {
+            json_response(200, ['success' => true, 'evaluation' => evaluation_detail($pdo, $userId, (int) $existingId)]);
+        }
+    }
 
     // --- Validaciones ---
     if (!$cuyoId || !find_cuyo($pdo, $userId, $cuyoId)) {
@@ -103,8 +118,10 @@ function create_evaluation(PDO $pdo, int $userId): never
     // --- Guardar (transacción: se guarda todo o nada) ---
     $pdo->beginTransaction();
 
-    $stmt = $pdo->prepare('INSERT INTO evaluations (cuyo_id, score, level) VALUES (:cuyo_id, :score, :level)');
-    $stmt->execute(['cuyo_id' => $cuyoId, 'score' => $result['score'], 'level' => $result['level']]);
+    $stmt = $pdo->prepare(
+        'INSERT INTO evaluations (cuyo_id, score, level, client_id) VALUES (:cuyo_id, :score, :level, :client_id)'
+    );
+    $stmt->execute(['cuyo_id' => $cuyoId, 'score' => $result['score'], 'level' => $result['level'], 'client_id' => $clientId]);
     $evaluationId = (int) $pdo->lastInsertId();
 
     $stmtItem = $pdo->prepare(

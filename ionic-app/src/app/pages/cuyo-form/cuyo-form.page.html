@@ -4,6 +4,9 @@
       <ion-back-button defaultHref="/tabs/cuyos"></ion-back-button>
     </ion-buttons>
     <ion-title>{{ cuyoId ? 'Editar cuyo' : 'Nuevo cuyo' }}</ion-title>
+    <ion-buttons slot="end">
+      <app-connection-status />
+    </ion-buttons>
   </ion-toolbar>
   <app-offline-banner />
 </ion-header>

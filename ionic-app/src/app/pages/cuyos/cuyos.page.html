@@ -1,6 +1,9 @@
 <ion-header>
   <ion-toolbar color="primary">
     <ion-title>🐹 Mis cuyos</ion-title>
+    <ion-buttons slot="end">
+      <app-connection-status />
+    </ion-buttons>
   </ion-toolbar>
   <app-offline-banner />
 </ion-header>
@@ -20,13 +23,20 @@
           <ion-item [routerLink]="['/tabs/cuyos', cuyo.id]" detail>
             <span slot="start" class="avatar">🐹</span>
             <ion-label>
-              <h2>{{ cuyo.name }}</h2>
+              <h2>
+                {{ cuyo.name }}
+                @if (cuyo.pending_sync) {
+                  <ion-icon name="cloud-upload-outline" color="warning" aria-label="Sin sincronizar"></ion-icon>
+                }
+              </h2>
               <p>
                 {{ cuyo.sex === 'hembra' ? '♀ Hembra' : '♂ Macho' }} · {{ cuyo.age_months | age }} ·
                 {{ cuyo.weight_g }} g
               </p>
             </ion-label>
-            @if (cuyo.last_level) {
+            @if (cuyo.pending_sync) {
+              <ion-badge slot="end" color="warning">Sin sincronizar</ion-badge>
+            } @else if (cuyo.last_level) {
               <ion-badge slot="end" [color]="levels[cuyo.last_level].color">{{ cuyo.last_score }} pts</ion-badge>
             } @else {
               <ion-note slot="end">Sin evaluar</ion-note>

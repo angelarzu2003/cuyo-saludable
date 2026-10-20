@@ -1,21 +1,24 @@
-# 🐹 Cuyo Saludable — v1.2.0
+# 🐹 Cuyo Saludable — v1.3.0
 
 Aplicación móvil/web hecha con **Ionic + Angular** para registrar a tus cuyos (cobayas) y evaluar si su dieta diaria es saludable.
 El usuario arma el menú del día como un "carrito" de alimentos, y el backend calcula un **puntaje de 0 a 100** con recomendaciones.
-Cada evaluación se guarda en una base de datos MySQL. La app sigue funcionando **sin conexión**.
+Cada evaluación se guarda en una base de datos MySQL. La app sigue funcionando **sin conexión** (también para crear, editar y eliminar) y sincroniza sola al reconectar.
 
 > 🏗️ **Unidad II, cliente móvil + servicio web:** el diagrama Cliente → API → BD, los endpoints, los métodos HTTP, el modelo JSON, el servicio Angular
 > y la explicación de la arquitectura están en **[`ARQUITECTURA.md`](ARQUITECTURA.md)**. La evidencia de uso de IA está en la [bitácora, Sesión 5](BITACORA_IA.md).
 >
 > 📸 **Conexión con la API REST:** GET, POST, PUT y DELETE, servicios Angular, manejo de errores, loading, **27 capturas y un video**
 > en **[`EVIDENCIAS.md`](EVIDENCIAS.md)**.
+>
+> 🔄 **Información local y remota (Unidades I + II):** persistencia local, consulta remota, sincronización, pérdida y recuperación de internet,
+> indicador online/offline, **diagramas del proceso de sincronización** y 18 capturas en **[`SINCRONIZACION.md`](SINCRONIZACION.md)**.
 
 | Capa       | Tecnología                                                            |
 |------------|-----------------------------------------------------------------------|
 | Frontend   | Ionic 9 · Angular 22 (componentes standalone + signals) · HttpClient  |
 | Backend    | PHP 8 (API REST en JSON, rutas con mod_rewrite) · PDO                 |
 | Base datos | MySQL / MariaDB (XAMPP)                                               |
-| Offline    | Caché local + cola de sincronización + Service Worker                 |
+| Offline    | Caché local + cola de sincronización (outbox) + latido de conexión + Service Worker |
 | Móvil      | Capacitor (Android)                                                   |
 | Pruebas    | Vitest (unitarias) · Playwright (de punta a punta, manual)            |
 
@@ -29,15 +32,16 @@ Cada evaluación se guarda en una base de datos MySQL. La app sigue funcionando 
 | Navegación                    | Login + 4 pestañas (Mis cuyos, Evaluar, Historial, Perfil) + páginas de detalle y formulario. Ver [mapa](#-navegación) |
 | Modelo de datos               | 6 tablas relacionadas ([diagrama](#-modelo-de-datos)) + todas las interfaces TypeScript juntas en `src/app/interfaces/` |
 | CRUD                          | **Cuyos**: crear, leer, editar y eliminar. **Evaluaciones**: crear, leer y eliminar                                  |
-| Persistencia                  | MySQL en el servidor; `localStorage` en el dispositivo (sesión, caché y cola offline)                                |
+| Persistencia                  | MySQL en el servidor; `localStorage` en el dispositivo (sesión, caché, cola de sincronización). Ver [`SINCRONIZACION.md`](SINCRONIZACION.md#1-persistencia-local) |
 | Manejo de errores             | Validaciones en front y back, errores tipados (`ApiError`), sesión expirada, manejador global. Ver [detalle](#-manejo-de-errores) |
-| Operación offline básica      | Lectura desde caché, evaluaciones en cola con sincronización automática, app disponible sin red. Ver [detalle](#-operación-offline) |
+| Operación offline             | Lectura desde caché; **todas** las escrituras en cola con sincronización automática; app disponible sin red. Ver [detalle](#-operación-offline) |
 | Repositorio Git               | Historial de commits por etapa y tag `v1.0.0`                                                                       |
 | APK o ejecución demostrable   | Ejecución en XAMPP (`http://localhost/proyecto`) y configuración de Capacitor lista para el APK                      |
 | README.md                     | Este archivo                                                                                                        |
 | Bitácora de desarrollo con IA | [`BITACORA_IA.md`](BITACORA_IA.md)                                                                                  |
 | **Unidad II:** cliente móvil conectado a un servicio web | [`ARQUITECTURA.md`](ARQUITECTURA.md): diagrama, endpoints, métodos HTTP, modelo JSON, servicio Angular y arquitectura |
 | **Conectar Ionic con una API REST:** GET, POST, PUT, DELETE, servicios, errores, loading, capturas/video | [`EVIDENCIAS.md`](EVIDENCIAS.md) · capturas en `docs/evidencias/` · tag `v1.2.0` |
+| **Información local y remota:** persistencia local, consulta remota, sincronización, pérdida de internet, recuperación de conexión, estado offline/online visible, diagrama de sincronización | [`SINCRONIZACION.md`](SINCRONIZACION.md) · capturas en `docs/sincronizacion/` · v1.3.0 |
 
 ---
 
@@ -49,7 +53,7 @@ La app ya viene **compilada** en la carpeta `app/`. Apache sirve tanto el fronte
    El nombre **`proyecto`** es obligatorio, porque la app busca sus archivos en `/proyecto/app/`. No hace falta copiar `ionic-app/node_modules`.
 2. En el panel de XAMPP, enciende **Apache** y **MySQL**.
 3. Importa la base de datos: en phpMyAdmin (`http://localhost/phpmyadmin`) ve a **Importar** y elige `sql/cuyo_app.sql`.
-   ⚠️ El script borra y vuelve a crear la base `cuyo_app`.
+   ⚠️ El script borra y vuelve a crear la base `cuyo_app`. Si ya tienes la base de una versión anterior y quieres **conservar tus datos**, importa en su lugar `sql/migracion_v1.3.0.sql`.
 4. Abre **http://localhost/proyecto**
 
 **Usuario de prueba:** `demo@correo.com` / `123456`. Ya tiene dos cuyos registrados: Pelusa y Coco.
@@ -70,19 +74,22 @@ proyecto/
 ├── app/                           # Frontend COMPILADO (lo sirve Apache). Se genera con "npm run build"
 ├── ARQUITECTURA.md                # Unidad II: cliente móvil ↔ servicio web
 ├── EVIDENCIAS.md                  # GET/POST/PUT/DELETE, errores y loading, con capturas
+├── SINCRONIZACION.md              # Información local y remota: persistencia, sincronización, offline, diagramas
 ├── docs/evidencias/               # 27 capturas, video .mp4 y el script que los genera
+├── docs/sincronizacion/           # 18 capturas del modo offline y la sincronización + el script que las genera
 ├── api/                           # Backend PHP (API REST)
 │   ├── .htaccess                  # Rutas REST (/cuyos/5 -> cuyos.php?id=5) y bloqueo de archivos internos
 │   ├── config.php                 # Conexión PDO a MySQL
 │   ├── helpers.php                # CORS, respuestas JSON, errores, validación de token
 │   ├── login.php / logout.php     # Sesión
-│   ├── cuyos.php                  # CRUD de cuyos
+│   ├── cuyos.php                  # CRUD de cuyos (acepta client_id: reintentos sin duplicados)
 │   ├── foods.php                  # Catálogo de alimentos
 │   ├── evaluations.php            # Crear / listar / detalle / eliminar evaluaciones
 │   ├── health.php                 # Estado del servicio y de la BD
 │   ├── not_found.php              # 404 en JSON para rutas inexistentes
 │   └── diet_evaluator.php         # Reglas de nutrición (cálculo del puntaje)
 ├── sql/cuyo_app.sql               # Esquema + datos iniciales
+├── sql/migracion_v1.3.0.sql       # Agrega client_id a una base existente, sin borrar datos
 ├── BITACORA_IA.md                 # Bitácora de desarrollo asistido por IA
 └── ionic-app/                     # Código fuente del frontend
     ├── ngsw-config.json           # Qué archivos guarda el Service Worker
@@ -90,15 +97,15 @@ proyecto/
     └── src/app/
         ├── app-routing.module.ts  # Mapa completo de navegación
         ├── core/                  # Infraestructura: API, sesión, errores, offline
-        │   ├── api.service.ts         # Cliente HTTP (Angular HttpClient) + caché offline
+        │   ├── api.service.ts         # Cliente HTTP (Angular HttpClient) + caché local
         │   ├── api-endpoints.ts       # Todas las rutas de la API (ENDPOINTS)
         │   ├── auth.interceptor.ts    # Agrega el token Bearer
         │   ├── api-error.interceptor.ts # Timeout, errores -> ApiError, sesión expirada
         │   ├── api-error.ts           # Clase ApiError
         │   ├── loading.interceptor.ts # Cuenta las peticiones en curso (barra de carga)
         │   ├── loading.service.ts     # Barra de carga global + aviso "Eliminando..."
-        │   ├── sync.service.ts        # Cola offline y sincronización
-        │   ├── connectivity.service.ts
+        │   ├── sync.service.ts        # Cola de cambios offline, subida y descarga (sincronización)
+        │   ├── connectivity.service.ts # Online/offline: eventos del navegador + latido GET /health
         │   ├── storage.service.ts     # Persistencia local (localStorage)
         │   ├── session.service.ts
         │   ├── notify.service.ts      # Toasts
@@ -109,10 +116,11 @@ proyecto/
         │   ├── user.interface.ts      # User, LoginRequest
         │   ├── cuyo.interface.ts      # Cuyo, CuyoForm, CuyoSex
         │   ├── food.interface.ts      # Food, FoodCategory, FoodSection
-        │   ├── evaluation.interface.ts# EvaluationSummary, EvaluationDetail, PendingEvaluation...
+        │   ├── evaluation.interface.ts# EvaluationSummary, EvaluationDetail, EvaluationRequest...
+        │   ├── sync.interface.ts      # PendingOperation (cola de sincronización), OfflineReason
         │   └── api.interface.ts       # Modelo JSON: ApiResponse<T>, LoginResponse, CuyoResponse...
         ├── services/              # auth, cuyo, diet (lógica de negocio del frontend)
-        ├── shared/                # Reutilizables: resultado, aviso offline, pipe de edad, niveles de salud
+        ├── shared/                # Reutilizables: resultado, indicador y franja online/offline, pipe de edad, niveles de salud
         └── pages/                 # login, tabs, cuyos, cuyo-form, cuyo-detail,
                                    # evaluate, history, evaluation-detail, profile
 ```
@@ -229,19 +237,22 @@ Códigos de respuesta: `200/201` éxito · `400` datos inválidos · `401` sesi�
 
 ## 📴 Operación offline
 
+Detalle completo, reglas y diagramas: **[`SINCRONIZACION.md`](SINCRONIZACION.md)**.
+
 | Situación sin conexión          | Comportamiento                                                                                  |
 |---------------------------------|-------------------------------------------------------------------------------------------------|
-| Abrir la app o recargarla       | El **Service Worker** sirve la app desde la caché del navegador                                 |
-| Ver cuyos, alimentos, historial | Se muestra la **última copia guardada** (`ApiService.getCached`) y una franja amarilla de aviso |
-| Evaluar una dieta               | Se guarda en una **cola local** (`SyncService`) y aparece como "Pendiente" en Historial          |
-| Volver a tener conexión         | La cola se **sincroniza sola** (evento `online`, cada 30 s o con "Sincronizar ahora")            |
-| Crear, editar o eliminar cuyos  | Requiere conexión: se muestra un mensaje claro                                                   |
+| Se pierde la conexión           | Barra superior **gris**, indicador "Sin conexión" y franja "Sin internet" o "Servidor no disponible" |
+| Abrir la app o recargarla       | El **Service Worker** sirve la app; los datos y la cola siguen en `localStorage`                |
+| Ver cuyos, alimentos, historial | Se muestra la **última copia guardada** (`ApiService.getCached`) con la fecha de la última sincronización |
+| Crear, editar o eliminar cuyos; evaluar o eliminar evaluaciones | Se guarda en la **cola local** (`SyncService`) y se muestra al instante con la insignia "Sin sincronizar" |
+| Volver a tener conexión         | El latido (`GET /health` cada 10 s) lo detecta. La cola se **sube en orden** y luego se **descarga** la información actualizada |
+| Se pierde la respuesta del servidor | Se reintenta con el mismo `client_id`: el servidor no duplica el registro                   |
 
 **Cómo demostrarlo:**
-1. Abre la app con sesión iniciada y navega un poco, para que se guarden los datos.
+1. Abre la app con sesión iniciada (los datos se descargan solos al iniciar sesión).
 2. En Chrome/Edge, abre DevTools (F12) → pestaña **Network** → elige **Offline**. También puedes detener Apache.
-3. Navega por la app y evalúa una dieta: quedará como pendiente.
-4. Vuelve a poner **Online**. La evaluación se envía sola y aparece un aviso "☁️ Se sincronizaron…".
+3. Registra un cuyo, edita otro y evalúa una dieta: quedarán como "Sin sincronizar" y aparecen en **Perfil**.
+4. Vuelve a poner **Online**. Verás "Sincronizando", luego "Conexión restablecida" y el aviso "☁️ Se sincronizaron…".
 
 ---
 
@@ -281,8 +292,9 @@ Si tu Node es más antiguo, puedes anteponer `npx -p node@24` a cualquier comand
 Cada vez que cambies el código, ejecuta `npm run build` y haz commit también de la carpeta `app/`.
 
 ### Pruebas automatizadas
-- **Unitarias (Vitest):** `ApiService` + interceptores (token, errores, sin conexión, 401, caché, barra de carga), `AgePipe`, `StorageService`, `SyncService` (cola offline: encolar, sincronizar, reintentar, descartar) y `AppComponent`.
+- **Unitarias (Vitest, 36 pruebas):** `ApiService` + interceptores (token, errores, sin conexión, 401, caché, barra de carga, peticiones silenciosas), `AgePipe`, `StorageService`, `ConnectivityService` (pérdida y recuperación, motivo, latido), `SyncService` (cola, compactación, ids temporales, `client_id`, subida, descarga, rechazos, reconexión, migración) y `AppComponent`.
 - **Capturas y video automáticos (Playwright):** `docs/evidencias/generar-evidencias.mjs`, ver [`EVIDENCIAS.md`](EVIDENCIAS.md).
+- **Recorrido offline/sincronización (Playwright):** `docs/sincronizacion/generar-evidencias-sync.mjs`. Hace 18 pasos y al final verifica los datos contra la API. Ver [`SINCRONIZACION.md`](SINCRONIZACION.md).
 - **De punta a punta (manual con Playwright):** login, CRUD completo, evaluación, historial, modo offline con recarga, sincronización y logout. Los resultados están en la bitácora.
 
 ---

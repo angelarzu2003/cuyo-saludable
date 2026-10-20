@@ -6,13 +6,14 @@ import { LoadingService } from '../../core/loading.service';
 import { NotifyService } from '../../core/notify.service';
 import { DietService } from '../../services/diet.service';
 import { DietResultComponent } from '../../shared/diet-result.component';
+import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { EvaluationDetail } from '../../interfaces';
 
 /** Detalle de una evaluación guardada: puntaje, recomendaciones y lo que comió. */
 @Component({
   selector: 'app-evaluation-detail',
-  imports: [IonicModule, DatePipe, DietResultComponent, OfflineBannerComponent],
+  imports: [IonicModule, DatePipe, DietResultComponent, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './evaluation-detail.page.html',
 })
 export class EvaluationDetailPage implements OnInit {
@@ -49,8 +50,14 @@ export class EvaluationDetailPage implements OnInit {
 
   private async delete() {
     try {
-      await this.loading.run('Eliminando evaluación...', () => this.dietService.deleteEvaluation(this.id));
-      await this.notify.success('Evaluación eliminada');
+      const evaluation = this.evaluation();
+      const label = evaluation ? `${evaluation.cuyo_name} (${evaluation.score} pts)` : `#${this.id}`;
+      const queued = await this.loading.run('Eliminando evaluación...', () =>
+        this.dietService.deleteEvaluation(this.id, label),
+      );
+      await (queued
+        ? this.notify.info('💾 Se eliminará del servidor al recuperar la conexión')
+        : this.notify.success('Evaluación eliminada'));
       this.router.navigateByUrl('/tabs/historial', { replaceUrl: true });
     } catch (error) {
       await this.notify.error(error);

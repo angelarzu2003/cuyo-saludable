@@ -318,11 +318,13 @@ export type EvaluationResponse = ApiResponse<{ evaluation: EvaluationDetail }>;
 
 ### 4.4 Modelo local (solo en el dispositivo)
 
-Una evaluación hecha sin conexión se guarda en `localStorage` como `PendingEvaluation`: el mismo `EvaluationRequest` más datos locales. Al sincronizar se envía **solo** `{ cuyo_id, items }`.
+> **v1.3.0:** la cola de evaluaciones se generalizó a una cola de **operaciones** (`PendingOperation`): crear, editar y eliminar cuyos, y crear y eliminar evaluaciones. Ver [`SINCRONIZACION.md`](SINCRONIZACION.md#1-persistencia-local).
+
+Cada cambio hecho sin conexión se guarda en `localStorage` (`syncQueue`). Al sincronizar se envía el cuerpo normal del endpoint más un `client_id`, para que un reintento no duplique el registro.
 
 ```json
-{ "cuyo_id": 1, "items": [{ "food_id": 1, "quantity": 3 }],
-  "local_id": 1760140004000, "cuyo_name": "Pelusa", "created_at": "2026-10-10T19:46:44.000Z" }
+{ "type": "evaluation:create", "data": { "cuyo_id": 1, "items": [{ "food_id": 1, "quantity": 3 }] },
+  "label": "Pelusa", "local_id": "73ec2044-7524-47e3-9eb7-bc97ef5652ae", "created_at": "2026-10-20T16:37:44.000Z" }
 ```
 
 ---
@@ -495,8 +497,7 @@ Gracias a esta separación, cambiar Axios por `HttpClient` en esta unidad **no t
 ### 6.4 Operación sin conexión (*offline-first* básico)
 
 - **Lecturas** (`GET`): `ApiService.getCached` guarda cada respuesta. Sin red, devuelve la última copia y la app muestra un aviso.
-- **Escrituras de evaluaciones** (`POST /evaluations`): `SyncService` las guarda en una cola local y las reenvía al reconectar (evento `online`, cada 30 s o con el botón "Sincronizar ahora").
-- **CRUD de cuyos:** requiere conexión, porque un conflicto de edición sería difícil de resolver sin servidor. La app lo informa con un mensaje claro.
+- **Escrituras** (v1.3.0: CRUD de cuyos y evaluaciones): `SyncService` las guarda en una cola local y las reenvía **en orden** al reconectar. La reconexión se detecta con el latido `GET /health`, el evento `online`, cada 30 s o con "Sincronizar ahora". Los conflictos de edición se resuelven con "gana la última escritura". Detalle y diagramas en [`SINCRONIZACION.md`](SINCRONIZACION.md).
 - **Archivos de la app (web):** el Service Worker de Angular los guarda para que la app abra sin red. En el APK ya vienen dentro del instalador.
 
 ### 6.5 Despliegue

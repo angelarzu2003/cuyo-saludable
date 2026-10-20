@@ -4,13 +4,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { NotifyService } from '../../core/notify.service';
 import { CuyoService } from '../../services/cuyo.service';
+import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { CuyoSex } from '../../interfaces';
 
 /** Formulario para CREAR un cuyo (/cuyos/nuevo) o EDITARLO (/cuyos/:id/editar). */
 @Component({
   selector: 'app-cuyo-form',
-  imports: [IonicModule, ReactiveFormsModule, OfflineBannerComponent],
+  imports: [IonicModule, ReactiveFormsModule, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './cuyo-form.page.html',
 })
 export class CuyoFormPage implements OnInit {
@@ -60,7 +61,11 @@ export class CuyoFormPage implements OnInit {
         ? await this.cuyoService.update(this.cuyoId, data)
         : await this.cuyoService.create(data);
 
-      await this.notify.success(this.cuyoId ? 'Cuyo actualizado' : `¡${cuyo.name} fue registrado!`);
+      if (cuyo.pending_sync) {
+        await this.notify.info('💾 Guardado en el dispositivo. Se enviará al servidor al recuperar la conexión');
+      } else {
+        await this.notify.success(this.cuyoId ? 'Cuyo actualizado' : `¡${cuyo.name} fue registrado!`);
+      }
       this.router.navigateByUrl(`/tabs/cuyos/${cuyo.id}`, { replaceUrl: true });
     } catch (error) {
       await this.notify.error(error);

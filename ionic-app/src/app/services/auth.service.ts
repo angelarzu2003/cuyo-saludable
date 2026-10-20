@@ -16,6 +16,8 @@ export class AuthService {
     const body: LoginRequest = { email, password };
     const data = await this.api.post<LoginResponse>(ENDPOINTS.login, body);
     this.session.start(data.token, data.user);
+    // Descarga inicial: guarda en el dispositivo los datos del usuario para poder usarlos offline
+    void this.sync.sync({ refresh: true });
   }
 
   /** Cierra sesión en el servidor (si hay conexión) y borra los datos locales. */

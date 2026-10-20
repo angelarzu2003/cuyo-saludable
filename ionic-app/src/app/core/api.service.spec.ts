@@ -17,12 +17,13 @@ describe('ApiService + interceptores (cliente HTTP de la API)', () => {
   let http: HttpTestingController;
   const session = { token: 'token-de-prueba' as string | null, clear: vi.fn() };
   const router = { navigateByUrl: vi.fn() };
-  const connectivity = { markOnline: vi.fn(), markOffline: vi.fn() };
+  const connectivity = { markOnline: vi.fn(), markOffline: vi.fn(), isOnline: vi.fn(() => true) };
 
   beforeEach(() => {
     localStorage.clear();
     vi.clearAllMocks();
     session.token = 'token-de-prueba';
+    connectivity.isOnline.mockReturnValue(true);
 
     TestBed.configureTestingModule({
       providers: [
@@ -103,6 +104,23 @@ describe('ApiService + interceptores (cliente HTTP de la API)', () => {
     http.expectOne('http://servidor/api/foods').error(new ProgressEvent('error'));
 
     await expect(offline).resolves.toEqual({ success: true, foods: [{ id: 1 }] });
+  });
+
+  it('sin conexión conocida, getCached responde con la copia local sin esperar a la red', async () => {
+    localStorage.setItem('cache:/foods', JSON.stringify({ success: true, foods: [{ id: 2 }] }));
+    connectivity.isOnline.mockReturnValue(false);
+
+    await expect(api.getCached('/foods')).resolves.toEqual({ success: true, foods: [{ id: 2 }] });
+    http.expectNone('http://servidor/api/foods');
+  });
+
+  it('las peticiones silenciosas (latido de conexión) no muestran la barra de carga', () => {
+    const loading = TestBed.inject(LoadingService);
+
+    void api.checkHealth(undefined, { silent: true }).catch(() => undefined);
+
+    expect(loading.isBusy()).toBe(false);
+    http.expectOne('http://servidor/api/health').flush({ success: true });
   });
 
   it('muestra la barra de carga mientras la petición está en curso (también si falla)', async () => {

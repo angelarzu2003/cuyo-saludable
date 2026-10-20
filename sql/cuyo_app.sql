@@ -1,5 +1,5 @@
 -- =========================================
--- Base de datos: Cuyo Saludable v1.0
+-- Base de datos: Cuyo Saludable v1.3
 -- Coincide con api/config.php ($DB_NAME = 'cuyo_app')
 --
 -- Modelo:  users 1──N cuyos 1──N evaluations 1──N evaluation_items N──1 foods
@@ -52,10 +52,12 @@ CREATE TABLE `cuyos` (
   `sex` ENUM('macho', 'hembra') NOT NULL,
   `age_months` TINYINT UNSIGNED NOT NULL COMMENT 'Edad en meses (0-120)',
   `weight_g` SMALLINT UNSIGNED NOT NULL COMMENT 'Peso en gramos (50-3000)',
+  `client_id` CHAR(36) NULL COMMENT 'UUID de la app al crearlo sin conexión (evita duplicados al sincronizar)',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_cuyos_user_id` (`user_id`),
+  UNIQUE KEY `uq_cuyos_client_id` (`user_id`, `client_id`),
   CONSTRAINT `fk_cuyos_user`
     FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -82,9 +84,11 @@ CREATE TABLE `evaluations` (
   `cuyo_id` INT UNSIGNED NOT NULL,
   `score` TINYINT UNSIGNED NOT NULL COMMENT 'Puntaje de 0 a 100',
   `level` VARCHAR(20) NOT NULL COMMENT 'excelente | buena | regular | peligro',
+  `client_id` CHAR(36) NULL COMMENT 'UUID de la app al evaluar sin conexión (evita duplicados al sincronizar)',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_evaluations_cuyo_id` (`cuyo_id`),
+  UNIQUE KEY `uq_evaluations_client_id` (`client_id`),
   CONSTRAINT `fk_evaluations_cuyo`
     FOREIGN KEY (`cuyo_id`) REFERENCES `cuyos` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
