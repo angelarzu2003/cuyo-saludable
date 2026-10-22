@@ -169,7 +169,7 @@ export class SyncService {
     let result = [...cuyos];
     for (const op of this.queue()) {
       if (op.type === 'cuyo:create') {
-        result.push({ id: op.temp_id, ...op.data, last_score: null, last_level: null, pending_sync: true });
+        result.push({ id: op.temp_id, ...op.data, photo: op.data.photo ?? null, last_score: null, last_level: null, pending_sync: true });
       } else if (op.type === 'cuyo:update') {
         result = result.map((cuyo) => (cuyo.id === op.cuyo_id ? { ...cuyo, ...op.data, pending_sync: true } : cuyo));
       } else if (op.type === 'cuyo:delete') {
@@ -221,11 +221,17 @@ export class SyncService {
       const create = this.findCreate(op.cuyo_id);
       if (create) {
         // Cuyo creado offline y editado antes de sincronizar: basta con crear la versión final
-        this.save(queue.map((item) => (item === create ? { ...create, data: op.data, label: op.label } : item)));
+        const data = { ...create.data, ...op.data };
+        this.save(queue.map((item) => (item === create ? { ...create, data, label: op.label } : item)));
         return;
       }
-      // Dos ediciones del mismo cuyo: solo importa la última
-      queue = queue.filter((item) => !(item.type === 'cuyo:update' && item.cuyo_id === op.cuyo_id));
+      // Dos ediciones del mismo cuyo: se unen en una (la foto de la primera se conserva si la segunda no la cambia)
+      const cuyoId = op.cuyo_id;
+      const previous = queue.find((item) => item.type === 'cuyo:update' && item.cuyo_id === cuyoId);
+      if (previous?.type === 'cuyo:update') {
+        op = { ...op, data: { ...previous.data, ...op.data } };
+      }
+      queue = queue.filter((item) => item !== previous);
     }
 
     if (op.type === 'cuyo:delete') {

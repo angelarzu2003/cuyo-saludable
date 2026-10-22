@@ -2,10 +2,10 @@
 
 | Campo            | Detalle                                                                 |
 |------------------|-------------------------------------------------------------------------|
-| Proyecto         | Cuyo Saludable v1.3.0 (Ionic + Angular, PHP, MySQL)                     |
+| Proyecto         | Cuyo Saludable v1.4.0 (Ionic + Angular, PHP, MySQL)                     |
 | Estudiante       | Angel Arzu Herrera Sierra                                               |
 | Herramienta de IA| **Claude Code** (modelo Claude Opus 5.5, de Anthropic), extensión de VS Code |
-| Periodo          | 23/09/2026 – 20/10/2026                                                 |
+| Periodo          | 23/09/2026 – 22/10/2026                                                 |
 
 ## Metodología de trabajo
 
@@ -326,12 +326,60 @@ Para no tocar la base `cuyo_app` del estudiante, las pruebas se hicieron en una 
 
 ---
 
+## Sesión 8 — 22/10/2026 · Multimedia e interacción gráfica
+
+### Petición del estudiante (texto de la actividad, pegado tal cual)
+> *"Agregar a la aplicación un elemento multimedia o una interacción gráfica relacionada con su proyecto. Ejemplos: cámara, fotografías, galería, audio, archivos, animaciones, gráficos, componentes visuales interactivos. Entregarán: Funcionalidad integrada en la aplicación. Interfaz Ionic responsiva. Evidencia en dispositivo/emulador. Código fuente. Video corto. Registro del proceso seguido con IA."*
+
+### Análisis y propuesta de la IA
+La IA buscó elementos que aportaran algo real al tema de la app (cuidar la dieta de un cuyo), en lugar de un adorno:
+
+| Opción | Decisión |
+|---|---|
+| **Foto del cuyo** (cámara + galería) | ✅ Cada cuyo se reconoce por su foto y cubre cámara, fotografías y galería |
+| **Gráfica de evolución del puntaje** | ✅ Responde una pregunta útil ("¿su dieta está mejorando?") y es un componente visual interactivo con animación |
+| Audio / archivos | ❌ No aportaban al objetivo de la app |
+
+También revisó el entorno antes de programar. Android Studio estaba instalado y había un SDK en `D:\Android`, pero la imagen del emulador estaba **vacía** (descarga incompleta) y faltaban las *command-line tools*.
+
+### Qué hizo la IA
+1. **Entorno Android:** instaló las *command-line tools* en el SDK del estudiante, descargó la imagen `android-36;google_apis;x86_64` y creó el emulador `Cuyo_Pixel_7`. Durante la primera compilación, Gradle instaló solo Build-Tools 35 y la plataforma 36 (las licencias ya estaban aceptadas).
+2. **Foto del cuyo:** `@capacitor/camera` 8 con la API nueva (`takePhoto` / `chooseFromGallery`; la IA leyó los tipos del paquete porque `getPhoto` quedó obsoleto) + `@ionic/pwa-elements` para la cámara en el navegador. La app recorta la foto a 480×480 JPEG (~40 KB) en el dispositivo, la elige desde un `ion-action-sheet` y la muestra en un visor `ion-modal`.
+3. **Backend:** columnas `photo` (MEDIUMBLOB) y `photo_type`. Validación con `getimagesizefromstring`, comprobación del tipo MIME y límite de 512 KB. La foto solo se actualiza si viene en el cuerpo. Incluye `sql/migracion_v1.4.0.sql`.
+4. **Gráfica interactiva** (`ScoreChartComponent`): SVG propio con franjas por nivel, línea animada, puntos tocables (también con teclado) y detalle con acceso a la evaluación. La geometría está en una función pura con pruebas.
+5. **Interfaz responsiva:** la ficha del cuyo pasa a dos columnas desde 768 px.
+6. **Integración con la sincronización (v1.3):** la foto funciona sin conexión. La IA detectó un caso que perdía datos: al unir dos ediciones offline del mismo cuyo, la segunda (sin foto) borraba la foto de la primera. Corrigió la unión y agregó una prueba.
+7. **Login con "Servidor":** al preparar el APK, la IA notó que una app recién instalada no podía entrar, porque la URL solo se cambiaba en Perfil (que requiere sesión). Agregó la opción en el login.
+8. **Evidencias automáticas:**
+   - **Navegador** (`generar-evidencias-web.mjs`): Edge emulando un Pixel 7 táctil, con la cámara web simulada por Chromium (`--use-file-for-fake-video-capture`) transmitiendo una ilustración del cuyo. 15 capturas, incluidos tableta y PC.
+   - **Emulador** (`generar-evidencias-android.mjs`): instala el APK, controla el WebView con Playwright para Android, toca la cámara y el selector de fotos nativos con `uiautomator` + `adb input` y graba el video con `screenrecord`. 11 capturas y un video de 1 min 39 s.
+   - Las fotos de prueba son **ilustraciones dibujadas por la IA en SVG** (`generar-fotos-prueba.mjs`), no imágenes descargadas de internet.
+
+### Problemas encontrados y cómo se resolvieron
+| Problema | Cómo se detectó | Solución |
+|---|---|---|
+| Imagen del emulador vacía y sin `sdkmanager` | `ls` de la carpeta `system-images` | Instalar *command-line tools* + imagen Android 36 y crear el AVD con `avdmanager` |
+| `Invalid file path` al compilar con Gradle | Log de Gradle | En `local.properties`, `D\:\Android` se leía como `D:Android`. Se usó `sdk.dir=D:/Android` |
+| `adb push` a `/sdcard/...` fallaba | Mensaje de adb | Git Bash convertía la ruta del dispositivo a una ruta de Windows: `MSYS_NO_PATHCONV=1` |
+| Playwright no se conectaba al WebView por CDP | "Browser context management is not supported" | Se usó la API `_android` de Playwright, hecha para WebViews de Android |
+| Capturas tomadas antes de que apareciera la pantalla nativa (galería) | Revisión de la captura 07 | El script ahora espera el elemento nativo con `uiautomator` antes de capturar |
+| TypeScript perdía el tipo de `op` dentro de un *callback* | Error TS2339 al compilar | Guardar `op.cuyo_id` en una constante antes del `find` |
+| La tarjeta de la gráfica mostraba "100 **Pts**" | Revisión de la captura | `text-transform: capitalize` se aplicaba a toda la línea; se limitó al nivel |
+
+### Verificación
+- `ng test`: **8 archivos, 48 pruebas aprobadas** (12 nuevas). `ng lint` y `php -l` sin errores. `ng build` y `gradlew assembleDebug` correctos.
+- API: foto válida → 200; editar sin foto la conserva; texto disfrazado de imagen, tipo que no coincide y > 512 KB → 400; `null` la quita.
+- Recorrido completo en el navegador y en el **emulador Android** con el APK instalado, sin errores de JavaScript.
+- Las pruebas usaron la base aparte `cuyo_app_test` (la base `cuyo_app` del estudiante no se tocó).
+
+---
+
 ## Uso responsable de la IA
 
 - **Lo generado por la IA se verificó:** ningún cambio se dio por terminado sin compilarlo, ejecutarlo y probarlo, incluidos los casos de error.
 - **Los datos del estudiante se protegieron:** antes de cambiar el esquema se respaldó la BD y se migraron sus evaluaciones.
 - **No se modificó el sistema sin permiso:** por ejemplo, se usó un Node portable en lugar de actualizar el Node instalado.
-- **Límites de la IA:** la IA no tiene acceso a GitHub ni al Android SDK de este equipo. Subir el repositorio y compilar el APK requieren acciones del estudiante (ver README).
+- **Límites de la IA:** la IA no sube nada a GitHub por su cuenta; subir el repositorio queda a cargo del estudiante. Desde la Sesión 8, el APK se compila y prueba en el emulador del SDK de este equipo (ver README).
 
 ---
 

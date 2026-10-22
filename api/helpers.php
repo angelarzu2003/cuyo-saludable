@@ -3,7 +3,7 @@
 // Funciones compartidas por todos los endpoints
 // =========================================
 
-const API_VERSION = '1.3.0';
+const API_VERSION = '1.4.0';
 
 // Cualquier error no controlado (ej. falla de MySQL) se responde como JSON 500,
 // sin mostrar detalles internos al cliente. El detalle queda en el log de PHP.
@@ -117,9 +117,9 @@ function require_auth(PDO $pdo): int
     return (int) $userId;
 }
 
-// Consulta base de cuyos: datos + puntaje y nivel de su evaluación más reciente
+// Consulta base de cuyos: datos + foto + puntaje y nivel de su evaluación más reciente
 const CUYO_SELECT = '
-    SELECT c.id, c.name, c.sex, c.age_months, c.weight_g,
+    SELECT c.id, c.name, c.sex, c.age_months, c.weight_g, c.photo, c.photo_type,
            e.score AS last_score, e.level AS last_level
     FROM cuyos c
     LEFT JOIN evaluations e ON e.id = (SELECT MAX(id) FROM evaluations WHERE cuyo_id = c.id)';
@@ -132,5 +132,19 @@ function find_cuyo(PDO $pdo, int $userId, int $cuyoId): ?array
 {
     $stmt = $pdo->prepare(CUYO_SELECT . ' WHERE c.user_id = :user_id AND c.id = :id');
     $stmt->execute(['user_id' => $userId, 'id' => $cuyoId]);
-    return $stmt->fetch() ?: null;
+    $row = $stmt->fetch();
+    return $row ? format_cuyo($row) : null;
+}
+
+/**
+ * Prepara un cuyo para el JSON: la foto (BLOB) se envía como data URL
+ * ("data:image/jpeg;base64,...") para que la app la muestre y la guarde sin conexión.
+ */
+function format_cuyo(array $row): array
+{
+    $row['photo'] = $row['photo'] === null
+        ? null
+        : 'data:' . $row['photo_type'] . ';base64,' . base64_encode($row['photo']);
+    unset($row['photo_type']);
+    return $row;
 }

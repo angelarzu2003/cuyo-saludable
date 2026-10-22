@@ -5,12 +5,15 @@ import {
   add,
   addCircle,
   alertCircle,
+  camera,
   checkmarkCircle,
+  close,
   closeCircle,
   cloudDoneOutline,
   cloudOfflineOutline,
   cloudUploadOutline,
   createOutline,
+  images,
   logOutOutline,
   nutrition,
   paw,
@@ -18,6 +21,7 @@ import {
   pulseOutline,
   removeCircleOutline,
   syncOutline,
+  trendingUp,
   time,
   trashOutline,
 } from 'ionicons/icons';
@@ -37,9 +41,9 @@ export class AppComponent {
   constructor() {
     // Íconos incluidos en el bundle: así se ven aunque no haya conexión
     addIcons({
-      add, addCircle, alertCircle, checkmarkCircle, closeCircle, cloudDoneOutline, cloudOfflineOutline,
-      cloudUploadOutline, createOutline, logOutOutline, nutrition, paw, personCircle, pulseOutline,
-      removeCircleOutline, syncOutline, time, trashOutline,
+      add, addCircle, alertCircle, camera, checkmarkCircle, close, closeCircle, cloudDoneOutline, cloudOfflineOutline,
+      cloudUploadOutline, createOutline, images, logOutOutline, nutrition, paw, personCircle, pulseOutline,
+      removeCircleOutline, syncOutline, time, trashOutline, trendingUp,
     });
 
     // Al abrir la app: envía lo que quedó pendiente y actualiza la copia local

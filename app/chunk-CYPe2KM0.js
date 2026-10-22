@@ -1,0 +1,1 @@
+import {g,aR as je,aS as Ei,aT as Y}from'./main-I5UMRJUM.js';function w(t){t||(t=g(je));let i=new Y(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(Ei(i))}export{w};

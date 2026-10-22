@@ -1,5 +1,5 @@
 -- =========================================
--- Base de datos: Cuyo Saludable v1.3
+-- Base de datos: Cuyo Saludable v1.4
 -- Coincide con api/config.php ($DB_NAME = 'cuyo_app')
 --
 -- Modelo:  users 1──N cuyos 1──N evaluations 1──N evaluation_items N──1 foods
@@ -52,6 +52,8 @@ CREATE TABLE `cuyos` (
   `sex` ENUM('macho', 'hembra') NOT NULL,
   `age_months` TINYINT UNSIGNED NOT NULL COMMENT 'Edad en meses (0-120)',
   `weight_g` SMALLINT UNSIGNED NOT NULL COMMENT 'Peso en gramos (50-3000)',
+  `photo` MEDIUMBLOB NULL COMMENT 'Foto del cuyo (JPG/PNG/WEBP, máx. 512 KB)',
+  `photo_type` VARCHAR(20) NULL COMMENT 'Tipo MIME de la foto, ej. image/jpeg',
   `client_id` CHAR(36) NULL COMMENT 'UUID de la app al crearlo sin conexión (evita duplicados al sincronizar)',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

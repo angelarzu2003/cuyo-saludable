@@ -1,1 +1,0 @@
-import {g,aK as je,aL as Ei,aM as Z}from'./main-ZR6MMFA3.js';function w(t){t||(t=g(je));let i=new Z(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(Ei(i))}export{w};

@@ -16,10 +16,16 @@
 
 <ion-content class="ion-padding">
   @if (cuyo(); as cuyo) {
-    <div class="page">
+    <div class="page detail-grid">
       <!-- Ficha del cuyo -->
       <div class="card profile">
-        <div class="avatar big">🐹</div>
+        @if (cuyo.photo) {
+          <button type="button" class="avatar big photo" (click)="isPhotoOpen.set(true)" aria-label="Ver la foto en grande">
+            <img [src]="cuyo.photo" [alt]="'Foto de ' + cuyo.name" />
+          </button>
+        } @else {
+          <div class="avatar big">🐹</div>
+        }
         <h1>{{ cuyo.name }}</h1>
         <p>
           {{ cuyo.sex === 'hembra' ? '♀ Hembra' : '♂ Macho' }} · {{ cuyo.age_months | age }} · {{ cuyo.weight_g }} g
@@ -39,7 +45,12 @@
         </ion-button>
       </div>
 
-      <!-- Historial de este cuyo -->
+      <!-- Evolución del puntaje (gráfica interactiva) + historial -->
+      <div class="history">
+      @if (evaluations().length > 0) {
+        <h2 class="section-title"><ion-icon name="trending-up"></ion-icon> Evolución de su dieta</h2>
+        <app-score-chart [evaluations]="evaluations()" />
+      }
       <h2 class="section-title">Historial de dietas</h2>
       @if (evaluations().length > 0) {
         <ion-list class="card-list">
@@ -58,6 +69,7 @@
           {{ id < 0 ? 'Su historial aparecerá cuando se sincronice con el servidor.' : 'Todavía no has evaluado su dieta.' }}
         </p>
       }
+      </div>
 
       <ion-button expand="block" fill="outline" color="danger" class="ion-margin-top" (click)="confirmDelete()">
         <ion-icon slot="start" name="trash-outline"></ion-icon>
@@ -67,4 +79,19 @@
   } @else {
     <div class="center-spinner"><ion-spinner name="crescent"></ion-spinner></div>
   }
+
+  <!-- Foto en pantalla completa -->
+  <ion-modal [isOpen]="isPhotoOpen()" (didDismiss)="isPhotoOpen.set(false)" class="photo-viewer">
+    <ng-template>
+      <ion-content color="dark" (click)="isPhotoOpen.set(false)">
+        <ion-button fill="clear" color="light" class="close" aria-label="Cerrar">
+          <ion-icon slot="icon-only" name="close"></ion-icon>
+        </ion-button>
+        <div class="viewer">
+          <img [src]="cuyo()?.photo" [alt]="'Foto de ' + cuyo()?.name" />
+          <p>{{ cuyo()?.name }}</p>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

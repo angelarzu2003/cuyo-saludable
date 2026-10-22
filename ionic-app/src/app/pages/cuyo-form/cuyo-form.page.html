@@ -16,6 +16,22 @@
     <div class="center-spinner"><ion-spinner name="crescent"></ion-spinner></div>
   }
   <form class="page card form" [class.ion-hide]="isLoading()" [formGroup]="form" (ngSubmit)="save()">
+    <!-- Foto: cámara o galería (@capacitor/camera) -->
+    <div class="photo-picker">
+      <button type="button" class="photo-button" [disabled]="isProcessingPhoto()" (click)="choosePhoto()" aria-label="Cambiar la foto del cuyo">
+        @if (photo(); as src) {
+          <img [src]="src" alt="Foto del cuyo" />
+        } @else {
+          <span class="placeholder">🐹</span>
+        }
+        @if (isProcessingPhoto()) {
+          <span class="processing"><ion-spinner name="crescent"></ion-spinner></span>
+        }
+        <span class="badge"><ion-icon name="camera"></ion-icon></span>
+      </button>
+      <p class="hint">{{ photo() ? 'Toca la foto para cambiarla' : 'Toca para tomar una foto o elegirla de la galería' }}</p>
+    </div>
+
     <ion-input
       label="Nombre"
       labelPlacement="floating"

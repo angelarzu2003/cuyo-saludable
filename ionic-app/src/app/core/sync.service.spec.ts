@@ -16,7 +16,7 @@ describe('SyncService (sincronización local <-> remota)', () => {
   const connectivity = { isOnline: signal(true), changes$: new Subject<boolean>() };
   const request = { cuyo_id: 1, items: [{ food_id: 1, quantity: 2 }] };
   const form = { name: 'Coco', sex: 'macho' as const, age_months: 6, weight_g: 800 };
-  const pelusa: Cuyo = { id: 1, name: 'Pelusa', sex: 'hembra', age_months: 12, weight_g: 900, last_score: 80, last_level: 'buena' };
+  const pelusa: Cuyo = { id: 1, name: 'Pelusa', sex: 'hembra', age_months: 12, weight_g: 900, photo: null, last_score: 80, last_level: 'buena' };
 
   beforeEach(() => {
     localStorage.clear();
@@ -111,6 +111,15 @@ describe('SyncService (sincronización local <-> remota)', () => {
 
       expect(sync.queue().length).toBe(1);
       expect(sync.applyToCuyos([pelusa])[0]).toMatchObject({ weight_g: 900, pending_sync: true });
+    });
+
+    it('al unir ediciones conserva la foto nueva aunque la última edición no la cambie', async () => {
+      const photo = 'data:image/jpeg;base64,AAA';
+      await sync.run({ type: 'cuyo:update', cuyo_id: 1, data: { ...form, photo }, label: 'Pelusa' });
+      await sync.run({ type: 'cuyo:update', cuyo_id: 1, data: { ...form, weight_g: 990 }, label: 'Pelusa' });
+
+      expect(sync.queue()[0]).toMatchObject({ data: { photo, weight_g: 990 } });
+      expect(sync.applyToCuyos([{ ...pelusa, photo: null }])[0].photo).toBe(photo);
     });
 
     it('oculta las evaluaciones con eliminación pendiente', async () => {

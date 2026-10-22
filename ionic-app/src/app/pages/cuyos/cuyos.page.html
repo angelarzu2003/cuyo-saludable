@@ -21,7 +21,13 @@
       @for (cuyo of cuyos(); track cuyo.id) {
         <ion-list class="card-list">
           <ion-item [routerLink]="['/tabs/cuyos', cuyo.id]" detail>
-            <span slot="start" class="avatar">🐹</span>
+            <span slot="start" class="avatar">
+              @if (cuyo.photo) {
+                <img [src]="cuyo.photo" [alt]="'Foto de ' + cuyo.name" />
+              } @else {
+                🐹
+              }
+            </span>
             <ion-label>
               <h2>
                 {{ cuyo.name }}

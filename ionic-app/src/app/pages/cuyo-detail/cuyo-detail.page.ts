@@ -12,14 +12,16 @@ import { DietService } from '../../services/diet.service';
 import { AgePipe } from '../../shared/age.pipe';
 import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
+import { ScoreChartComponent } from '../../shared/score-chart.component';
 import { Cuyo, EvaluationSummary } from '../../interfaces';
 import { HEALTH_LEVELS } from '../../shared/health-levels';
 
 /** Datos de un cuyo, su historial de dietas y acciones (evaluar, editar, eliminar). */
 @Component({
   selector: 'app-cuyo-detail',
-  imports: [IonicModule, RouterLink, DatePipe, AgePipe, OfflineBannerComponent, ConnectionStatusComponent],
+  imports: [IonicModule, RouterLink, DatePipe, AgePipe, OfflineBannerComponent, ConnectionStatusComponent, ScoreChartComponent],
   templateUrl: './cuyo-detail.page.html',
+  styleUrls: ['./cuyo-detail.page.scss'],
 })
 export class CuyoDetailPage {
   private cuyoService = inject(CuyoService);
@@ -35,6 +37,7 @@ export class CuyoDetailPage {
 
   cuyo = signal<Cuyo | null>(null);
   evaluations = signal<EvaluationSummary[]>([]);
+  isPhotoOpen = signal(false);
 
   constructor() {
     this.sync.synced$.pipe(takeUntilDestroyed()).subscribe(() => this.load());

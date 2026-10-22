@@ -96,6 +96,14 @@ ion-list.card-list {
   font-size: 1.6rem;
   background: var(--app-primary-soft);
   border-radius: 50%;
+  overflow: hidden;
+
+  // Foto del cuyo dentro del avatar
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
   &.big {
     width: 88px;

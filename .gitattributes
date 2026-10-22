@@ -3,3 +3,6 @@
 *.png binary
 *.jpg binary
 *.mp4 binary
+# Scripts de Windows (gradlew.bat) necesitan CRLF
+*.bat text eol=crlf
+*.jar binary

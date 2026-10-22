@@ -38,6 +38,10 @@
       </form>
 
       <p class="demo-hint">Usuario de prueba: <strong>demo&#64;correo.com</strong> / <strong>123456</strong></p>
+      <ion-button fill="clear" size="small" color="medium" class="server-button" (click)="configureServer()">
+        <ion-icon slot="start" name="pulse-outline"></ion-icon>
+        Servidor: {{ api.baseUrl() }}
+      </ion-button>
     </div>
   </div>
 </ion-content>

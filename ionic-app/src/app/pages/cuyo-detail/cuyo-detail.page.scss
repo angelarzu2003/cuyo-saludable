@@ -1,0 +1,88 @@
+// Celular: una columna. Tablet o PC (>= 768 px): ficha a la izquierda, gráfica e historial a la derecha.
+@media (min-width: 768px) {
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) 2fr;
+    gap: 0 20px;
+    align-items: start;
+
+    .profile {
+      position: sticky;
+      top: 0;
+    }
+
+    .history .section-title:first-child {
+      margin-top: 0;
+    }
+
+    > ion-button {
+      grid-column: 1;
+    }
+  }
+}
+
+// Foto del cuyo en la ficha: se puede tocar para verla en grande
+.avatar.photo {
+  width: 128px;
+  height: 128px;
+  padding: 0;
+  overflow: hidden;
+  border: 4px solid #fff;
+  box-shadow: var(--app-shadow);
+  cursor: zoom-in;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.section-title ion-icon {
+  vertical-align: -3px;
+  color: var(--ion-color-primary);
+}
+
+// Visor de la foto
+.photo-viewer .close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  right: 8px;
+  z-index: 2;
+}
+
+.photo-viewer .viewer {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+
+  img {
+    width: min(92vw, 560px);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 18px;
+    animation: zoom-in 0.3s ease-out;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

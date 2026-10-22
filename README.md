@@ -1,4 +1,4 @@
-# 🐹 Cuyo Saludable — v1.3.0
+# 🐹 Cuyo Saludable — v1.4.0
 
 Aplicación móvil/web hecha con **Ionic + Angular** para registrar a tus cuyos (cobayas) y evaluar si su dieta diaria es saludable.
 El usuario arma el menú del día como un "carrito" de alimentos, y el backend calcula un **puntaje de 0 a 100** con recomendaciones.
@@ -12,6 +12,9 @@ Cada evaluación se guarda en una base de datos MySQL. La app sigue funcionando 
 >
 > 🔄 **Información local y remota (Unidades I + II):** persistencia local, consulta remota, sincronización, pérdida y recuperación de internet,
 > indicador online/offline, **diagramas del proceso de sincronización** y 18 capturas en **[`SINCRONIZACION.md`](SINCRONIZACION.md)**.
+>
+> 📷 **Multimedia:** foto de cada cuyo con la **cámara o la galería** (`@capacitor/camera`) y **gráfica interactiva** de la evolución de su dieta,
+> con evidencia en el **emulador Android** (APK) y video en **[`MULTIMEDIA.md`](MULTIMEDIA.md)**.
 
 | Capa       | Tecnología                                                            |
 |------------|-----------------------------------------------------------------------|
@@ -19,7 +22,8 @@ Cada evaluación se guarda en una base de datos MySQL. La app sigue funcionando 
 | Backend    | PHP 8 (API REST en JSON, rutas con mod_rewrite) · PDO                 |
 | Base datos | MySQL / MariaDB (XAMPP)                                               |
 | Offline    | Caché local + cola de sincronización (outbox) + latido de conexión + Service Worker |
-| Móvil      | Capacitor (Android)                                                   |
+| Móvil      | Capacitor 8 (Android) · `@capacitor/camera` (cámara y galería)       |
+| Gráficos   | Gráfica SVG propia, animada e interactiva                             |
 | Pruebas    | Vitest (unitarias) · Playwright (de punta a punta, manual)            |
 
 ---
@@ -36,12 +40,13 @@ Cada evaluación se guarda en una base de datos MySQL. La app sigue funcionando 
 | Manejo de errores             | Validaciones en front y back, errores tipados (`ApiError`), sesión expirada, manejador global. Ver [detalle](#-manejo-de-errores) |
 | Operación offline             | Lectura desde caché; **todas** las escrituras en cola con sincronización automática; app disponible sin red. Ver [detalle](#-operación-offline) |
 | Repositorio Git               | Historial de commits por etapa y tag `v1.0.0`                                                                       |
-| APK o ejecución demostrable   | Ejecución en XAMPP (`http://localhost/proyecto`) y configuración de Capacitor lista para el APK                      |
+| APK o ejecución demostrable   | Ejecución en XAMPP (`http://localhost/proyecto`) y APK probado en el emulador Android (`ionic-app/android/`)          |
 | README.md                     | Este archivo                                                                                                        |
 | Bitácora de desarrollo con IA | [`BITACORA_IA.md`](BITACORA_IA.md)                                                                                  |
 | **Unidad II:** cliente móvil conectado a un servicio web | [`ARQUITECTURA.md`](ARQUITECTURA.md): diagrama, endpoints, métodos HTTP, modelo JSON, servicio Angular y arquitectura |
 | **Conectar Ionic con una API REST:** GET, POST, PUT, DELETE, servicios, errores, loading, capturas/video | [`EVIDENCIAS.md`](EVIDENCIAS.md) · capturas en `docs/evidencias/` · tag `v1.2.0` |
 | **Información local y remota:** persistencia local, consulta remota, sincronización, pérdida de internet, recuperación de conexión, estado offline/online visible, diagrama de sincronización | [`SINCRONIZACION.md`](SINCRONIZACION.md) · capturas en `docs/sincronizacion/` · v1.3.0 |
+| **Multimedia o interacción gráfica:** funcionalidad integrada, interfaz responsiva, evidencia en emulador, código, video, registro con IA | [`MULTIMEDIA.md`](MULTIMEDIA.md) · capturas y video en `docs/multimedia/` · v1.4.0 |
 
 ---
 
@@ -53,7 +58,7 @@ La app ya viene **compilada** en la carpeta `app/`. Apache sirve tanto el fronte
    El nombre **`proyecto`** es obligatorio, porque la app busca sus archivos en `/proyecto/app/`. No hace falta copiar `ionic-app/node_modules`.
 2. En el panel de XAMPP, enciende **Apache** y **MySQL**.
 3. Importa la base de datos: en phpMyAdmin (`http://localhost/phpmyadmin`) ve a **Importar** y elige `sql/cuyo_app.sql`.
-   ⚠️ El script borra y vuelve a crear la base `cuyo_app`. Si ya tienes la base de una versión anterior y quieres **conservar tus datos**, importa en su lugar `sql/migracion_v1.3.0.sql`.
+   ⚠️ El script borra y vuelve a crear la base `cuyo_app`. Si ya tienes la base de una versión anterior y quieres **conservar tus datos**, importa en su lugar las migraciones que te falten: `sql/migracion_v1.3.0.sql` y luego `sql/migracion_v1.4.0.sql`.
 4. Abre **http://localhost/proyecto**
 
 **Usuario de prueba:** `demo@correo.com` / `123456`. Ya tiene dos cuyos registrados: Pelusa y Coco.
@@ -77,6 +82,8 @@ proyecto/
 ├── SINCRONIZACION.md              # Información local y remota: persistencia, sincronización, offline, diagramas
 ├── docs/evidencias/               # 27 capturas, video .mp4 y el script que los genera
 ├── docs/sincronizacion/           # 18 capturas del modo offline y la sincronización + el script que las genera
+├── MULTIMEDIA.md                  # Foto con cámara/galería y gráfica interactiva (evidencia en emulador)
+├── docs/multimedia/               # Capturas (navegador y emulador Android), video .mp4 y scripts
 ├── api/                           # Backend PHP (API REST)
 │   ├── .htaccess                  # Rutas REST (/cuyos/5 -> cuyos.php?id=5) y bloqueo de archivos internos
 │   ├── config.php                 # Conexión PDO a MySQL
@@ -90,10 +97,12 @@ proyecto/
 │   └── diet_evaluator.php         # Reglas de nutrición (cálculo del puntaje)
 ├── sql/cuyo_app.sql               # Esquema + datos iniciales
 ├── sql/migracion_v1.3.0.sql       # Agrega client_id a una base existente, sin borrar datos
+├── sql/migracion_v1.4.0.sql       # Agrega la foto del cuyo (photo, photo_type)
 ├── BITACORA_IA.md                 # Bitácora de desarrollo asistido por IA
 └── ionic-app/                     # Código fuente del frontend
     ├── ngsw-config.json           # Qué archivos guarda el Service Worker
     ├── capacitor.config.ts        # Configuración del APK
+    ├── android/                   # Proyecto nativo de Android (Capacitor)
     └── src/app/
         ├── app-routing.module.ts  # Mapa completo de navegación
         ├── core/                  # Infraestructura: API, sesión, errores, offline
@@ -119,8 +128,8 @@ proyecto/
         │   ├── evaluation.interface.ts# EvaluationSummary, EvaluationDetail, EvaluationRequest...
         │   ├── sync.interface.ts      # PendingOperation (cola de sincronización), OfflineReason
         │   └── api.interface.ts       # Modelo JSON: ApiResponse<T>, LoginResponse, CuyoResponse...
-        ├── services/              # auth, cuyo, diet (lógica de negocio del frontend)
-        ├── shared/                # Reutilizables: resultado, indicador y franja online/offline, pipe de edad, niveles de salud
+        ├── services/              # auth, cuyo, diet, photo (cámara/galería) — lógica de negocio del frontend
+        ├── shared/                # Reutilizables: resultado, gráfica de puntaje, indicador y franja online/offline, pipe de edad, niveles de salud
         └── pages/                 # login, tabs, cuyos, cuyo-form, cuyo-detail,
                                    # evaluate, history, evaluation-detail, profile
 ```
@@ -292,7 +301,8 @@ Si tu Node es más antiguo, puedes anteponer `npx -p node@24` a cualquier comand
 Cada vez que cambies el código, ejecuta `npm run build` y haz commit también de la carpeta `app/`.
 
 ### Pruebas automatizadas
-- **Unitarias (Vitest, 36 pruebas):** `ApiService` + interceptores (token, errores, sin conexión, 401, caché, barra de carga, peticiones silenciosas), `AgePipe`, `StorageService`, `ConnectivityService` (pérdida y recuperación, motivo, latido), `SyncService` (cola, compactación, ids temporales, `client_id`, subida, descarga, rechazos, reconexión, migración) y `AppComponent`.
+- **Unitarias (Vitest, 48 pruebas):** `ApiService` + interceptores (token, errores, sin conexión, 401, caché, barra de carga, peticiones silenciosas), `AgePipe`, `StorageService`, `ConnectivityService` (pérdida y recuperación, motivo, latido), `SyncService` (cola, compactación, ids temporales, `client_id`, subida, descarga, rechazos, reconexión, migración, foto), `PhotoService`, la gráfica (`buildScoreChart` + interacción) y `AppComponent`.
+- **Multimedia (Playwright):** `docs/multimedia/generar-evidencias-web.mjs` (navegador con cámara simulada, 3 tamaños de pantalla) y `docs/multimedia/generar-evidencias-android.mjs` (APK en el emulador, capturas y video). Ver [`MULTIMEDIA.md`](MULTIMEDIA.md).
 - **Capturas y video automáticos (Playwright):** `docs/evidencias/generar-evidencias.mjs`, ver [`EVIDENCIAS.md`](EVIDENCIAS.md).
 - **Recorrido offline/sincronización (Playwright):** `docs/sincronizacion/generar-evidencias-sync.mjs`. Hace 18 pasos y al final verifica los datos contra la API. Ver [`SINCRONIZACION.md`](SINCRONIZACION.md).
 - **De punta a punta (manual con Playwright):** login, CRUD completo, evaluación, historial, modo offline con recarga, sincronización y logout. Los resultados están en la bitácora.
@@ -301,18 +311,18 @@ Cada vez que cambies el código, ejecuta `npm run build` y haz commit también d
 
 ## 📱 Generar el APK (Android)
 
-Requiere **Android Studio** (que incluye el SDK y Java).
+Requiere **Android Studio** (que incluye el SDK y Java). El proyecto nativo ya está en `ionic-app/android/`.
 
 ```bash
 cd ionic-app
-npm install @capacitor/android@8.5.1
-npx cap add android            # solo la primera vez
+npm install
 npm run build:mobile           # compila con base "/" y copia a android/
 npx cap open android           # abre Android Studio -> Build > Build APK(s)
+# o sin abrir Android Studio:  cd android && ./gradlew assembleDebug
 ```
 
-- El celular y la PC con XAMPP deben estar en la **misma red WiFi**.
-- La URL del servidor se cambia dentro de la app, en **Perfil → Servidor**. Ejemplo: `http://192.168.1.50/proyecto/api`. Con **Probar conexión** se comprueba antes de guardarla. Para saber la IP de tu PC, ejecuta `ipconfig`.
+- El celular y la PC con XAMPP deben estar en la **misma red WiFi**. En el emulador de Android Studio, la PC es `10.0.2.2`.
+- La URL del servidor se configura en el **login → "Servidor: …"** (antes de iniciar sesión) o en **Perfil → Servidor**. Ejemplo: `http://192.168.1.50/proyecto/api`. Con **Probar conexión** se comprueba antes de guardarla. Para saber la IP de tu PC, ejecuta `ipconfig`.
 - Si Windows bloquea la conexión, permite Apache en el Firewall (redes privadas).
 
 ---
