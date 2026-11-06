@@ -1,4 +1,4 @@
-# 📸 Conectar la app Ionic con una API REST — evidencias (v1.2.0)
+# Conectar la app Ionic con una API REST — evidencias (v1.2.0)
 
 | Requisito                        | Dónde está en el código                                                                              | Evidencia |
 |----------------------------------|------------------------------------------------------------------------------------------------------|-----------|
@@ -28,7 +28,7 @@ npm i playwright-core ffmpeg-static
 node docs/evidencias/generar-evidencias.mjs docs/evidencias
 ```
 
-🎬 **Video completo:** [`docs/evidencias/video/recorrido-api-rest.mp4`](docs/evidencias/video/recorrido-api-rest.mp4): login con error → GET → POST → PUT → POST de una evaluación → DELETE → errores 404 y sin conexión → DELETE → GET /health → logout.
+**Video completo:** [`docs/evidencias/video/recorrido-api-rest.mp4`](docs/evidencias/video/recorrido-api-rest.mp4): login con error → GET → POST → PUT → POST de una evaluación → DELETE → errores 404 y sin conexión → DELETE → GET /health → logout.
 
 ---
 

@@ -3,7 +3,7 @@
 // Funciones compartidas por todos los endpoints
 // =========================================
 
-const API_VERSION = '1.4.0';
+const API_VERSION = '2.0.0';
 
 // Cualquier error no controlado (ej. falla de MySQL) se responde como JSON 500,
 // sin mostrar detalles internos al cliente. El detalle queda en el log de PHP.

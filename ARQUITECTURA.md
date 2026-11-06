@@ -1,4 +1,4 @@
-# 🏗️ Arquitectura cliente móvil ↔ servicio web — Cuyo Saludable v1.1.0
+# Arquitectura cliente móvil ↔ servicio web — Cuyo Saludable v1.1.0
 
 > **Unidad II:** convertir la aplicación de la Unidad I en un **cliente móvil** (Ionic + Angular)
 > que consume un **servicio web REST** (PHP) conectado a una **base de datos** (MySQL).
@@ -19,7 +19,7 @@
 
 ```mermaid
 flowchart LR
-    subgraph CLIENTE["📱 CLIENTE MÓVIL · Ionic 9 + Angular 22 (APK con Capacitor o navegador)"]
+    subgraph CLIENTE["CLIENTE MÓVIL · Ionic 9 + Angular 22 (APK con Capacitor o navegador)"]
         direction TB
         P["Páginas<br/>login · cuyos · evaluar · historial · perfil"]
         S["Servicios de dominio<br/>AuthService · CuyoService · DietService"]
@@ -30,7 +30,7 @@ flowchart LR
         A <-.-> L
     end
 
-    subgraph SERVIDOR["🖥️ SERVICIO WEB · Apache + PHP 8 (XAMPP)"]
+    subgraph SERVIDOR["SERVICIO WEB · Apache + PHP 8 (XAMPP)"]
         direction TB
         R["api/.htaccess<br/>Rutas REST → script PHP"]
         E["Endpoints<br/>login · logout · health · foods<br/>cuyos · evaluations"]
@@ -41,7 +41,7 @@ flowchart LR
         E --> D
     end
 
-    subgraph BD["🗄️ BASE DE DATOS · MySQL / MariaDB"]
+    subgraph BD["BASE DE DATOS · MySQL / MariaDB"]
         T[("cuyo_app<br/>users · user_tokens · cuyos<br/>foods · evaluations · evaluation_items")]
     end
 
@@ -105,24 +105,24 @@ sequenceDiagram
 URL base: `http://<servidor>/proyecto/api`, por ejemplo `http://localhost/proyecto/api` en la PC o `http://192.168.1.50/proyecto/api` desde el celular.
 Las rutas REST las define `api/.htaccess` y apuntan a un script PHP. Las URLs antiguas (`*.php?id=`) siguen funcionando.
 
-| # | Método | Ruta REST                     | Auth | Descripción                                         | Respuesta OK | Script PHP                       |
+| # | Método | Ruta REST                     | Token | Descripción                                         | Respuesta OK | Script PHP                       |
 |---|--------|-------------------------------|:----:|-----------------------------------------------------|:------------:|----------------------------------|
-| 1 | GET    | `/health`                     |  —   | Estado del servicio y de la BD (probar conexión)    | 200          | `health.php`                     |
-| 2 | POST   | `/auth/login`                 |  —   | Inicia sesión y devuelve un token (7 días)          | 200          | `login.php`                      |
-| 3 | POST   | `/auth/logout`                |  🔒  | Invalida el token                                   | 200          | `logout.php`                     |
-| 4 | GET    | `/foods`                      |  🔒  | Catálogo de alimentos                               | 200          | `foods.php`                      |
-| 5 | GET    | `/cuyos`                      |  🔒  | Cuyos del usuario, con su último puntaje            | 200          | `cuyos.php`                      |
-| 6 | GET    | `/cuyos/{id}`                 |  🔒  | Un cuyo                                             | 200          | `cuyos.php?id={id}`              |
-| 7 | POST   | `/cuyos`                      |  🔒  | Registra un cuyo                                    | **201**      | `cuyos.php`                      |
-| 8 | PUT    | `/cuyos/{id}`                 |  🔒  | Actualiza un cuyo                                   | 200          | `cuyos.php?id={id}`              |
-| 9 | DELETE | `/cuyos/{id}`                 |  🔒  | Elimina el cuyo y sus evaluaciones (CASCADE)        | 200          | `cuyos.php?id={id}`              |
-| 10| GET    | `/cuyos/{id}/evaluations`     |  🔒  | Historial de un cuyo (sub-recurso)                  | 200          | `evaluations.php?cuyo_id={id}`   |
-| 11| GET    | `/evaluations`                |  🔒  | Historial del usuario (últimas 50)                  | 200          | `evaluations.php`                |
-| 12| GET    | `/evaluations/{id}`           |  🔒  | Detalle: alimentos + recomendaciones                | 200          | `evaluations.php?id={id}`        |
-| 13| POST   | `/evaluations`                |  🔒  | Evalúa una dieta y la guarda                        | **201**      | `evaluations.php`                |
-| 14| DELETE | `/evaluations/{id}`           |  🔒  | Elimina una evaluación                              | 200          | `evaluations.php?id={id}`        |
+| 1 | GET    | `/health`                     |  No   | Estado del servicio y de la BD (probar conexión)    | 200          | `health.php`                     |
+| 2 | POST   | `/auth/login`                 |  No   | Inicia sesión y devuelve un token (7 días)          | 200          | `login.php`                      |
+| 3 | POST   | `/auth/logout`                |  Sí   | Invalida el token                                   | 200          | `logout.php`                     |
+| 4 | GET    | `/foods`                      |  Sí   | Catálogo de alimentos                               | 200          | `foods.php`                      |
+| 5 | GET    | `/cuyos`                      |  Sí   | Cuyos del usuario, con su último puntaje            | 200          | `cuyos.php`                      |
+| 6 | GET    | `/cuyos/{id}`                 |  Sí   | Un cuyo                                             | 200          | `cuyos.php?id={id}`              |
+| 7 | POST   | `/cuyos`                      |  Sí   | Registra un cuyo                                    | **201**      | `cuyos.php`                      |
+| 8 | PUT    | `/cuyos/{id}`                 |  Sí   | Actualiza un cuyo                                   | 200          | `cuyos.php?id={id}`              |
+| 9 | DELETE | `/cuyos/{id}`                 |  Sí   | Elimina el cuyo y sus evaluaciones (CASCADE)        | 200          | `cuyos.php?id={id}`              |
+| 10| GET    | `/cuyos/{id}/evaluations`     |  Sí   | Historial de un cuyo (sub-recurso)                  | 200          | `evaluations.php?cuyo_id={id}`   |
+| 11| GET    | `/evaluations`                |  Sí   | Historial del usuario (últimas 50)                  | 200          | `evaluations.php`                |
+| 12| GET    | `/evaluations/{id}`           |  Sí   | Detalle: alimentos + recomendaciones                | 200          | `evaluations.php?id={id}`        |
+| 13| POST   | `/evaluations`                |  Sí   | Evalúa una dieta y la guarda                        | **201**      | `evaluations.php`                |
+| 14| DELETE | `/evaluations/{id}`           |  Sí   | Elimina una evaluación                              | 200          | `evaluations.php?id={id}`        |
 
-🔒 = requiere el header `Authorization: Bearer <token>`. Si falta o expiró, la respuesta es `401`.
+**Sí** = requiere el header `Authorization: Bearer <token>`. Si falta o expiró, la respuesta es `401`.
 
 Cualquier ruta que no exista responde `404 { "success": false, "message": "Ruta no encontrada" }` en JSON (`not_found.php`).
 Los archivos internos (`config.php`, `helpers.php` y `diet_evaluator.php`) responden `403` si se piden por URL.
@@ -244,8 +244,8 @@ export type EvaluationResponse = ApiResponse<{ evaluation: EvaluationDetail }>;
 {
   "success": true,
   "foods": [
-    { "id": 1, "name": "Heno", "emoji": "🌾", "category": "heno", "portion_size": "1 puñado grande", "vitamin_c_mg": 0 },
-    { "id": 3, "name": "Pimiento", "emoji": "🫑", "category": "verdura", "portion_size": "1 tira (20 g)", "vitamin_c_mg": 25 }
+    { "id": 1, "name": "Heno", "emoji": "\ud83c\udf3e", "category": "heno", "portion_size": "1 puñado grande", "vitamin_c_mg": 0 },
+    { "id": 3, "name": "Pimiento", "emoji": "\ud83e\uded1", "category": "verdura", "portion_size": "1 tira (20 g)", "vitamin_c_mg": 25 }
   ]
 }
 ```
@@ -276,9 +276,9 @@ export type EvaluationResponse = ApiResponse<{ evaluation: EvaluationDetail }>;
       { "type": "ok",      "text": "Buen aporte de vitamina C (26 mg)." }
     ],
     "items": [
-      { "name": "Heno", "emoji": "🌾", "quantity": 3 },
-      { "name": "Agua fresca", "emoji": "💧", "quantity": 1 },
-      { "name": "Brócoli", "emoji": "🥦", "quantity": 2 }
+      { "name": "Heno", "emoji": "\ud83c\udf3e", "quantity": 3 },
+      { "name": "Agua fresca", "emoji": "\ud83d\udca7", "quantity": 1 },
+      { "name": "Brócoli", "emoji": "\ud83e\udd66", "quantity": 2 }
     ]
   }
 }
@@ -505,11 +505,11 @@ Gracias a esta separación, cambiar Axios por `HttpClient` en esta unidad **no t
 ```
           Misma red WiFi
 ┌──────────────┐   HTTP    ┌─────────────────────────────────┐
-│ 📱 Celular   │ ────────► │ 💻 PC con XAMPP (192.168.1.50)  │
+│ Celular      │ ────────► │ PC con XAMPP (192.168.1.50)     │
 │  APK Ionic   │           │  Apache :80 → /proyecto/api     │
 └──────────────┘           │  MySQL  :3306 → cuyo_app        │
 ┌──────────────┐   HTTP    │  /proyecto/app → versión web    │
-│ 🌐 Navegador │ ────────► │                                 │
+│ Navegador    │ ────────► │                                 │
 └──────────────┘           └─────────────────────────────────┘
 ```
 

@@ -38,4 +38,7 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Permite que el WebView sepa si hay red: sin esto navigator.onLine siempre es true
+         y la app no recibe los eventos online/offline (detección de conexión) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 </manifest>

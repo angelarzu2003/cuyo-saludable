@@ -30,7 +30,7 @@ export class ProfilePage {
   readonly connectivity = inject(ConnectivityService);
   readonly sync = inject(SyncService);
   readonly labels = OPERATION_LABELS;
-  readonly appVersion = '1.4.0';
+  readonly appVersion = '2.0.0';
 
   serverUrl = this.api.baseUrl();
   isTesting = signal(false);

@@ -1,4 +1,4 @@
-# 📷 Multimedia e interacción gráfica — Cuyo Saludable v1.4.0
+# Multimedia e interacción gráfica — Cuyo Saludable v1.4.0
 
 Se agregaron dos elementos relacionados con el proyecto:
 
@@ -22,7 +22,7 @@ Se agregaron dos elementos relacionados con el proyecto:
 
 | Paso | Qué ve el usuario |
 |---|---|
-| 1 | En **Nuevo cuyo** o **Editar cuyo** toca el círculo con la insignia de cámara 📷 |
+| 1 | En **Nuevo cuyo** o **Editar cuyo** toca el círculo con la insignia de cámara |
 | 2 | Un menú de Ionic (`ion-action-sheet`) ofrece **Tomar foto**, **Elegir de la galería** y, si ya hay foto, **Quitar foto** |
 | 3 | **Celular (APK):** se abre la cámara o el selector de fotos de Android. **Navegador:** se abre la cámara web (componente `pwa-camera-modal`) o el selector de archivos |
 | 4 | La foto aparece con una animación en el formulario, ya recortada en cuadrado |
@@ -120,7 +120,7 @@ APK de depuración instalado en el emulador de Android Studio (**Pixel 7, Androi
 
 ## 5. Video
 
-🎬 [`docs/multimedia/video/demo-multimedia-android.mp4`](docs/multimedia/video/demo-multimedia-android.mp4) (1 min 39 s, grabado con `adb shell screenrecord` en el emulador; los círculos blancos son los toques).
+**Video:** [`docs/multimedia/video/demo-multimedia-android.mp4`](docs/multimedia/video/demo-multimedia-android.mp4) (1 min 39 s, grabado con `adb shell screenrecord` en el emulador; los círculos blancos son los toques).
 
 Recorrido: configurar el servidor en el login → iniciar sesión → ficha de Pelusa con la gráfica animada → tocar puntos → editar → **Tomar foto** con la cámara nativa → **Elegir de la galería** → guardar → visor a pantalla completa → lista con la foto.
 

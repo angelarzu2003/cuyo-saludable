@@ -1,4 +1,4 @@
-# 🔄 Información local y remota: persistencia, sincronización y modo offline (v1.3.0)
+# Información local y remota: persistencia, sincronización y modo offline (v1.3.0)
 
 Integra la **Unidad I** (app Ionic con persistencia local) y la **Unidad II** (cliente conectado a una API REST): la app guarda una copia de la información en el dispositivo, sigue funcionando **sin internet** (también para crear, editar y eliminar), y al recuperar la conexión **sincroniza sola** sus cambios con el servidor.
 
@@ -133,7 +133,7 @@ Mientras no hay conexión:
 - **Lecturas:** desde la copia local, al instante.
 - **Escrituras** (crear, editar y eliminar cuyos; evaluar y eliminar evaluaciones): van a la cola y la app las muestra **como si ya estuvieran hechas**, marcadas "Sin sincronizar". Antes de la v1.3 el CRUD de cuyos requería conexión.
 - Si la conexión **se cae a mitad de una petición**, la operación se encola con el **mismo** `client_id` (ver §3).
-- La app avisa: "📴 Sin conexión. Tus cambios se guardarán en el dispositivo".
+- La app avisa: "Sin conexión. Tus cambios se guardarán en el dispositivo".
 
 ## 5. Recuperación de conexión
 
@@ -162,7 +162,7 @@ async check() {   // GET /health sin barra de carga; el interceptor marca online
 | **Franja bajo la barra** | Verde 4 s: "Conexión restablecida · información actualizada" | Naranja: "Sin internet" o "Servidor no disponible" · fecha de los datos guardados · N cambios por sincronizar | Azul: "Sincronizando · N cambios pendientes" |
 | **Elementos con cambios locales** | — | Insignia "Sin sincronizar" en el cuyo; "Pendiente" en Historial y Perfil | — |
 | **Pestañas** | — | Contador en Historial (evaluaciones) y en Perfil (todos los cambios) | — |
-| **Toasts** | "🔌 Conexión restablecida" / "☁️ Se sincronizaron N cambios" | "📴 Sin conexión…" / "💾 Guardado en el dispositivo…" | — |
+| **Toasts** | "Conexión restablecida" / "Se sincronizaron N cambios" | "Sin conexión…" / "Guardado en el dispositivo…" | — |
 | **Perfil → Conexión y sincronización** | Estado, última sincronización, cola detallada (se puede descartar un cambio) y "Sincronizar ahora" | | |
 
 | En línea | Sin internet | Servidor no disponible | Sincronizando | Conexión restablecida |
@@ -279,7 +279,7 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TB
-    subgraph Dispositivo ["📱 Dispositivo (Ionic + Angular)"]
+    subgraph Dispositivo ["Dispositivo (Ionic + Angular)"]
         P[Páginas] --> S["CuyoService · DietService"]
         S -->|lecturas| A["ApiService<br/>getCached()"]
         S -->|escrituras| Y["SyncService<br/>run() · push() · pull()"]

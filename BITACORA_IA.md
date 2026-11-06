@@ -1,11 +1,11 @@
-# 📓 Bitácora de desarrollo asistido por IA — Cuyo Saludable
+# Bitácora de desarrollo asistido por IA — Cuyo Saludable
 
 | Campo            | Detalle                                                                 |
 |------------------|-------------------------------------------------------------------------|
-| Proyecto         | Cuyo Saludable v1.4.0 (Ionic + Angular, PHP, MySQL)                     |
+| Proyecto         | Cuyo Saludable v2.0.0 (Ionic + Angular, PHP, MySQL)                     |
 | Estudiante       | Angel Arzu Herrera Sierra                                               |
 | Herramienta de IA| **Claude Code** (modelo Claude Opus 5.5, de Anthropic), extensión de VS Code |
-| Periodo          | 23/09/2026 – 22/10/2026                                                 |
+| Periodo          | 23/09/2026 – 06/11/2026                                                 |
 
 ## Metodología de trabajo
 
@@ -47,7 +47,7 @@ Cada sesión siguió el mismo ciclo:
 |---|---|
 | Node 22.14 instalado, pero Angular 22 exige 22.22.3 o superior | Usar un Node 24 portable con `npx -p node@24`, sin modificar el sistema |
 | `SELECT ... portion` fallaba: `portion` es palabra reservada en MariaDB | Renombrar la columna a `portion_size` |
-| El emoji 🫑 es un pimiento verde, pero el alimento decía "Pimiento rojo" | Renombrarlo a "Pimiento" |
+| El emoji del alimento muestra un pimiento verde, pero el nombre decía "Pimiento rojo" | Renombrarlo a "Pimiento" |
 
 ### Verificación
 - `curl`: login correcto e incorrecto, petición sin token, validaciones y método no permitido (405).
@@ -106,24 +106,24 @@ La IA explicó la causa: el comando se ejecutó en la carpeta raíz, no en `ioni
 
 ### Verificación final (resultado de la prueba de punta a punta)
 ```
-✔ login incorrecto -> toast: Credenciales inválidas
-✔ lista de cuyos: Coco, Cui, Pelusa
-✔ formulario inválido muestra 2 campos con error
-✔ CREATE ok -> toast: ¡Copito fue registrado!
-✔ UPDATE ok (form precargado con "Copito") -> ♂ Macho · 4 meses · 520 g
-✔ resultado: 🥳 ¡Excelente! Tu cuyo está sano y feliz
-✔ detalle evaluación: comió 5 alimentos
-✔ service worker activo: true
-✔ offline banner visible: true
-✔ offline lista de cuyos (caché): 4 cuyos
-✔ evaluar offline -> toast: 📴 Sin conexión: la dieta de Pelusa se evaluará al reconectar
-✔ pendientes en historial: 1
-✔ recarga completa SIN conexión -> la app abre y conserva el pendiente
-✔ crear cuyo offline -> toast: Sin conexión con el servidor. Inténtalo cuando vuelvas a estar en línea.
-✔ tras reconectar, pendientes: 0 | Pelusa en guardadas: 1
-✔ DELETE ok -> toast: Cuyo eliminado
-✔ logout ok -> /proyecto/app/login
-✔ ruta protegida sin sesión -> /proyecto/app/login
+[OK] login incorrecto -> toast: Credenciales inválidas
+[OK] lista de cuyos: Coco, Cui, Pelusa
+[OK] formulario inválido muestra 2 campos con error
+[OK] CREATE ok -> toast: ¡Copito fue registrado!
+[OK] UPDATE ok (form precargado con "Copito") -> Macho · 4 meses · 520 g
+[OK] resultado: ¡Excelente! Tu cuyo está sano y feliz
+[OK] detalle evaluación: comió 5 alimentos
+[OK] service worker activo: true
+[OK] offline banner visible: true
+[OK] offline lista de cuyos (caché): 4 cuyos
+[OK] evaluar offline -> toast: Sin conexión: la dieta de Pelusa se evaluará al reconectar
+[OK] pendientes en historial: 1
+[OK] recarga completa SIN conexión -> la app abre y conserva el pendiente
+[OK] crear cuyo offline -> toast: Sin conexión con el servidor. Inténtalo cuando vuelvas a estar en línea.
+[OK] tras reconectar, pendientes: 0 | Pelusa en guardadas: 1
+[OK] DELETE ok -> toast: Cuyo eliminado
+[OK] logout ok -> /proyecto/app/login
+[OK] ruta protegida sin sesión -> /proyecto/app/login
 errores de consola: []
 ```
 Pruebas unitarias: **4 archivos, 11 pruebas, todas aprobadas**.
@@ -202,14 +202,14 @@ El trabajo se dividió en pasos. Cada prompt resume lo que se le pidió a la IA 
 
 **Prueba de punta a punta (Playwright + Edge, contra XAMPP):**
 ```
-✔ login + lista de cuyos: Coco, Cui, Pelusa
-✔ CREATE -> ¡Copito fue registrado!
-✔ detalle del cuyo 14
-✔ Probar conexión -> ✅ Cuyo Saludable API v1.1.0 · base de datos ok
-✔ historial cargado
-✔ offline: lista desde caché: 3 cuyos
-✔ DELETE -> Cuyo eliminado
-✔ logout -> /login
+[OK] login + lista de cuyos: Coco, Cui, Pelusa
+[OK] CREATE -> ¡Copito fue registrado!
+[OK] detalle del cuyo 14
+[OK] Probar conexión -> Cuyo Saludable API v1.1.0 · base de datos ok
+[OK] historial cargado
+[OK] offline: lista desde caché: 3 cuyos
+[OK] DELETE -> Cuyo eliminado
+[OK] logout -> /login
 
 Llamadas a la API:
   POST /api/auth/login
@@ -336,9 +336,9 @@ La IA buscó elementos que aportaran algo real al tema de la app (cuidar la diet
 
 | Opción | Decisión |
 |---|---|
-| **Foto del cuyo** (cámara + galería) | ✅ Cada cuyo se reconoce por su foto y cubre cámara, fotografías y galería |
-| **Gráfica de evolución del puntaje** | ✅ Responde una pregunta útil ("¿su dieta está mejorando?") y es un componente visual interactivo con animación |
-| Audio / archivos | ❌ No aportaban al objetivo de la app |
+| **Foto del cuyo** (cámara + galería) | **Elegida.** Cada cuyo se reconoce por su foto y cubre cámara, fotografías y galería |
+| **Gráfica de evolución del puntaje** | **Elegida.** Responde una pregunta útil ("¿su dieta está mejorando?") y es un componente visual interactivo con animación |
+| Audio / archivos | **Descartada.** No aportaban al objetivo de la app |
 
 También revisó el entorno antes de programar. Android Studio estaba instalado y había un SDK en `D:\Android`, pero la imagen del emulador estaba **vacía** (descarga incompleta) y faltaban las *command-line tools*.
 
@@ -374,6 +374,45 @@ También revisó el entorno antes de programar. Android Studio estaba instalado 
 
 ---
 
+## Sesión 9 — 06/11/2026 · Versión 2.0 (integración final)
+
+### Petición del estudiante (texto de la actividad, pegado tal cual)
+> *"Entregarán la versión 2.0 con: Todo lo desarrollado en Unidad I. Arquitectura Cliente-Servidor. API REST. CRUD remoto. Persistencia local. Sincronización. Manejo de errores de red. Elemento multimedia. Interfaz funcional. Repositorio. APK/demostración. Documentación de endpoints. Bitácora de IA."*
+
+### Análisis de la IA
+La IA comparó cada punto con lo que ya existía en el proyecto (v1.4.0):
+
+| Requisito | Estado encontrado | Qué faltaba |
+|---|---|---|
+| Unidad I, arquitectura, API REST, CRUD, persistencia, sincronización, errores de red, multimedia, interfaz | Ya implementados (Sesiones 3 a 8) | Integrarlos y presentarlos como versión 2.0 |
+| Repositorio | Commits y tags hasta `v1.4.0`; cambios de documentos sin commit | Commit y tag `v2.0.0` |
+| APK / demostración | APK 1.4 y videos parciales por tema | APK 2.0 y **una demostración completa** de punta a punta |
+| Documentación de endpoints | Lista en `ARQUITECTURA.md`, escrita antes de la foto y del `client_id` | **Documento dedicado** y actualizado |
+| Bitácora de IA | Sesiones 1 a 8 | Esta sesión |
+
+### Qué hizo la IA
+1. **Versión 2.0.0** en todos los lugares donde aparece: app (`package.json`, Perfil), API (`/health`) y APK (`versionCode 2`, `versionName 2.0.0`).
+2. **`ENDPOINTS.md`:** referencia de los 14 endpoints (convenciones, códigos, idempotencia, cuerpos, reglas de validación y del puntaje). Para no escribir ejemplos inventados, primero se ejecutó un script (`docs/v2/probar-endpoints.py`) que recorre los 14 endpoints y los casos de error contra la API real: 22 llamadas, todas con el código esperado. Los ejemplos del documento son esas respuestas.
+3. **Demostración completa en el emulador** (`docs/v2/generar-demo-android.mjs`) en un solo video de 1 min 54 s: login → CRUD con foto de la galería → evaluar → gráfica → **modo avión real** del emulador → cambio sin conexión → sincronización automática → eliminar → Perfil 2.0.0.
+4. **README** con una tabla que relaciona cada requisito de la v2.0 con su evidencia.
+
+### Problemas encontrados y cómo se resolvieron
+| Problema | Cómo se detectó | Solución |
+|---|---|---|
+| **En el APK la app no se daba cuenta de que el celular perdió la red** | En la demo, al activar el modo avión la app siguió diciendo "En línea" | El WebView de Android solo informa los cambios de red (`navigator.onLine`, eventos `online`/`offline`) si la app tiene el permiso `ACCESS_NETWORK_STATE`; el proyecto de Capacitor solo traía `INTERNET`. Se agregó el permiso al `AndroidManifest.xml`. En la versión web no pasaba, por eso no se había visto. Después del cambio la barra se pone gris al instante |
+| Acentos y emojis dañados en la base de prueba ("pu├▒ado") | Las respuestas capturadas para `ENDPOINTS.md` | El cliente `mysql` de la consola de Windows importó el SQL con otra codificación. Se importa con `--default-character-set=utf8mb4` (anotado en el README). phpMyAdmin no tiene este problema |
+| El APK se instaló en un emulador que no era el de la prueba | `adb devices` mostraba dos emuladores (uno Android 13 abierto por el estudiante) | Todos los comandos se dirigieron al emulador correcto con `adb -s` / `ANDROID_SERIAL`, sin tocar el otro |
+| `uiautomator dump` terminaba con error 137 | Error del script de la demo | Con dos dispositivos, el controlador de Playwright para Android ocupaba el servicio de accesibilidad. Se dejó de usar `uiautomator` |
+| El emulador mostraba "System UI isn't responding" y perdía toques | Capturas del script | Con dos emuladores la PC quedó sin memoria (load average ~14). Se cerró el aviso, se desactivaron las animaciones solo en el emulador de prueba y el script repite el toque hasta que la app vuelve al frente |
+
+### Verificación
+- `ng test`: **8 archivos, 48 pruebas aprobadas**. `ng lint` y `php -l` sin errores. `ng build` y `gradlew assembleDebug` correctos.
+- API: 22 llamadas a los 14 endpoints y a los casos de error, todas con el código esperado (200, 201, 400, 401, 404, 405).
+- Demostración completa en el emulador Android 16 con el APK 2.0.0: 13 capturas y video, sin errores.
+- Las pruebas usaron la base aparte `cuyo_app_test`; la base `cuyo_app` del estudiante no se tocó.
+
+---
+
 ## Uso responsable de la IA
 
 - **Lo generado por la IA se verificó:** ningún cambio se dio por terminado sin compilarlo, ejecutarlo y probarlo, incluidos los casos de error.
@@ -385,7 +424,7 @@ También revisó el entorno antes de programar. Android Studio estaba instalado 
 
 ## Reflexión del estudiante
 
-> ✍️ *Sección para completar por el estudiante.*
+> *Sección para completar por el estudiante.*
 
 - **¿Qué partes entendí y puedo explicar sin ayuda?**
 - **¿Qué cambié o corregí de lo que propuso la IA, y por qué?**
