@@ -3,7 +3,7 @@
 // Funciones compartidas por todos los endpoints
 // =========================================
 
-const API_VERSION = '2.0.0';
+const API_VERSION = '3.0.0';
 
 // Cualquier error no controlado (ej. falla de MySQL) se responde como JSON 500,
 // sin mostrar detalles internos al cliente. El detalle queda en el log de PHP.
@@ -62,11 +62,25 @@ function read_json_body(): array
     return $data;
 }
 
-/** Devuelve el parámetro ?id= como entero, o null si no viene. */
+/**
+ * Devuelve el parámetro ?id= como entero, o null si no viene.
+ * Se lee de $_GET (y no con filter_input, que solo ve la URL original): así funciona igual con
+ * Apache (.htaccess), con el servidor de PHP y con cualquier router que agregue el parámetro.
+ */
 function query_id(string $name = 'id'): ?int
 {
-    $id = filter_input(INPUT_GET, $name, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $id = filter_var($_GET[$name] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     return $id ?: null;
+}
+
+/** Lee un campo de texto del cuerpo. Si viene con otro tipo (número, arreglo...) responde 400. */
+function body_string(array $data, string $field): string
+{
+    $value = $data[$field] ?? '';
+    if (!is_string($value)) {
+        error_response(400, "El campo {$field} debe ser texto");
+    }
+    return $value;
 }
 
 /** Igual que query_id(), pero responde 400 si falta. */

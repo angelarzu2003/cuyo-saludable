@@ -1,0 +1,1 @@
+import{$r as In,ii as gs,ni as Tt,u as l,xr as z}from"./main-EDBDVTPB.js";var c=()=>`:host(.ion-color){color:var(--ion-color-base)}`;var n=class{constructor(o){gs(this,o)}render(){let o=z(this);return Tt(In,{key:`b6f604df1b7aa5705a5b9a458e669a6a921c02a1`,class:l(this.color,{[o]:!0})},Tt(`slot`,{key:`055d07b024a6554dfcf959fc8ed7b405e2730af2`}))}};n.style=c();export{n as ion_text};

@@ -10,8 +10,9 @@ require_once __DIR__ . '/config.php';
 
 // --- Leer y validar datos ---
 $data = read_json_body();
-$email = trim($data['email'] ?? '');
-$password = trim($data['password'] ?? '');
+$email = trim(body_string($data, 'email'));
+// La contraseña NO se recorta: " 123456 " es otra contraseña distinta de "123456"
+$password = body_string($data, 'password');
 
 if ($email === '' || $password === '') {
     error_response(400, 'Email y password son obligatorios');
@@ -30,6 +31,9 @@ if (!$user || !password_verify($password, $user['password'])) {
 if ((int) $user['status'] !== 1) {
     error_response(403, 'Usuario inactivo');
 }
+
+// --- Limpieza: los tokens vencidos de este usuario ya no sirven ---
+$pdo->prepare('DELETE FROM user_tokens WHERE user_id = :user_id AND expires_at <= NOW()')->execute(['user_id' => $user['id']]);
 
 // --- Generar token de sesión (válido 7 días) ---
 $token = bin2hex(random_bytes(32));

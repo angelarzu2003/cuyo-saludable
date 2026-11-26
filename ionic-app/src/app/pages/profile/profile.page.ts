@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AlertController, IonicModule } from '@ionic/angular/lazy';
 import { ApiService } from '../../core/api.service';
 import { ConnectivityService } from '../../core/connectivity.service';
@@ -9,6 +9,7 @@ import { NotifyService } from '../../core/notify.service';
 import { SessionService } from '../../core/session.service';
 import { SyncService } from '../../core/sync.service';
 import { AuthService } from '../../services/auth.service';
+import { ContextService } from '../../services/context.service';
 import { ConnectionStatusComponent } from '../../shared/connection-status.component';
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { OPERATION_LABELS } from '../../shared/operation-labels';
@@ -16,7 +17,7 @@ import { OPERATION_LABELS } from '../../shared/operation-labels';
 /** Datos del usuario, estado de conexión/sincronización, servidor y cierre de sesión. */
 @Component({
   selector: 'app-profile',
-  imports: [IonicModule, FormsModule, DatePipe, OfflineBannerComponent, ConnectionStatusComponent],
+  imports: [IonicModule, RouterLink, FormsModule, DatePipe, OfflineBannerComponent, ConnectionStatusComponent],
   templateUrl: './profile.page.html',
 })
 export class ProfilePage {
@@ -28,9 +29,11 @@ export class ProfilePage {
 
   readonly user = inject(SessionService).user;
   readonly connectivity = inject(ConnectivityService);
+  private context = inject(ContextService);
+  readonly activeRules = computed(() => this.context.activeRules().map((rule) => rule.id).join(', '));
   readonly sync = inject(SyncService);
   readonly labels = OPERATION_LABELS;
-  readonly appVersion = '2.0.0';
+  readonly appVersion = '3.0.0';
 
   serverUrl = this.api.baseUrl();
   isTesting = signal(false);

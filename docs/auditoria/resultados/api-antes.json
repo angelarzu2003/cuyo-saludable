@@ -1,0 +1,322 @@
+[
+  {
+    "area": "Servicio",
+    "caso": "GET /health sin token responde y la base está bien",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "PASA",
+    "detalle": "versión 2.0.0"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Login con contraseña incorrecta",
+    "esperado": 401,
+    "obtenido": 401,
+    "resultado": "PASA",
+    "detalle": "Credenciales inválidas"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Login con la contraseña correcta rodeada de espacios (no es la contraseña)",
+    "esperado": 401,
+    "obtenido": 200,
+    "resultado": "FALLA",
+    "detalle": "Login exitoso"
+  },
+  {
+    "area": "Validación",
+    "caso": "Login con email de tipo arreglo (no texto)",
+    "esperado": 400,
+    "obtenido": 500,
+    "resultado": "FALLA",
+    "detalle": "Error del servidor"
+  },
+  {
+    "area": "Validación",
+    "caso": "Login sin contraseña",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "Email y password son obligatorios"
+  },
+  {
+    "area": "Validación",
+    "caso": "Cuerpo que no es JSON",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "El cuerpo de la petición no es un JSON válido"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Token vencido",
+    "esperado": 401,
+    "obtenido": 401,
+    "resultado": "PASA",
+    "detalle": "Sesión inválida o expirada"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Login correcto devuelve un token aleatorio de 64 caracteres hex",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Mantenimiento",
+    "caso": "Al iniciar sesión se borran los tokens vencidos",
+    "esperado": 0,
+    "obtenido": 1,
+    "resultado": "FALLA",
+    "detalle": "1 vencidos en la tabla"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "GET /cuyos sin token",
+    "esperado": 401,
+    "obtenido": 401,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Seguridad",
+    "caso": "GET /cuyos con un token inventado",
+    "esperado": 401,
+    "obtenido": 401,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Cuyos",
+    "caso": "Crear un cuyo válido",
+    "esperado": 201,
+    "obtenido": 201,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Rutas",
+    "caso": "GET /cuyos/{id} devuelve ESE cuyo (no la lista)",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "FALLA",
+    "detalle": "devolvió la lista completa"
+  },
+  {
+    "area": "Cuyos",
+    "caso": "Editar el cuyo (PUT /cuyos/{id})",
+    "esperado": 200,
+    "obtenido": 400,
+    "resultado": "FALLA",
+    "detalle": "Falta el parámetro id"
+  },
+  {
+    "area": "Cuyos",
+    "caso": "Editar un cuyo que no existe",
+    "esperado": 404,
+    "obtenido": 400,
+    "resultado": "FALLA",
+    "detalle": "Falta el parámetro id"
+  },
+  {
+    "area": "Validación",
+    "caso": "Crear con nombre de tipo arreglo (no texto)",
+    "esperado": 400,
+    "obtenido": 500,
+    "resultado": "FALLA",
+    "detalle": "Error del servidor"
+  },
+  {
+    "area": "Validación",
+    "caso": "Crear con todos los campos inválidos (informa todos los errores)",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "El nombre es obligatorio (máx. 50 caracteres). El sexo debe ser macho o hembra. La edad debe estar entre 0 y 120 meses. El peso debe estar entre 50 y 3000 gramos"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Inyección SQL en el nombre: se guarda como texto y la tabla sigue intacta",
+    "esperado": 201,
+    "obtenido": 201,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Validación",
+    "caso": "Foto que dice ser PNG pero no es una imagen",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "La foto debe ser una imagen JPG, PNG o WEBP de máximo 512 KB"
+  },
+  {
+    "area": "Validación",
+    "caso": "Foto de más de 512 KB",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "La foto debe ser una imagen JPG, PNG o WEBP de máximo 512 KB"
+  },
+  {
+    "area": "Sincronización",
+    "caso": "Reenviar un cuyo con el mismo client_id no lo duplica",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Validación",
+    "caso": "client_id con formato inválido",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "El client_id no es válido"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Otro usuario no puede ver mi cuyo",
+    "esperado": 404,
+    "obtenido": 200,
+    "resultado": "FALLA",
+    "detalle": ""
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Otro usuario no puede borrar mi cuyo",
+    "esperado": 404,
+    "obtenido": 400,
+    "resultado": "FALLA",
+    "detalle": ""
+  },
+  {
+    "area": "Seguridad",
+    "caso": "La lista del otro usuario no incluye mis cuyos",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Evaluaciones",
+    "caso": "Evaluar una dieta válida (puntaje, nivel y recomendaciones)",
+    "esperado": 201,
+    "obtenido": 201,
+    "resultado": "PASA",
+    "detalle": "puntaje 60, nivel buena"
+  },
+  {
+    "area": "Validación",
+    "caso": "Evaluar sin alimentos",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "Selecciona al menos un alimento"
+  },
+  {
+    "area": "Validación",
+    "caso": "Evaluar con un alimento que no existe",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "Algún alimento no existe"
+  },
+  {
+    "area": "Validación",
+    "caso": "Evaluar con cantidad 0",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "PASA",
+    "detalle": "Alimento o cantidad no válidos"
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Otro usuario no puede evaluar mi cuyo",
+    "esperado": 404,
+    "obtenido": 404,
+    "resultado": "PASA",
+    "detalle": "El cuyo no existe"
+  },
+  {
+    "area": "Evaluaciones",
+    "caso": "Detalle de la evaluación (GET /evaluations/{id})",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "FALLA",
+    "detalle": ""
+  },
+  {
+    "area": "Rutas",
+    "caso": "Historial de un cuyo (GET /cuyos/{id}/evaluations) solo trae sus evaluaciones",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "FALLA",
+    "detalle": "2 evaluaciones, de los cuyos [3, 4]"
+  },
+  {
+    "area": "Evaluaciones",
+    "caso": "Eliminar una evaluación (después ya no existe)",
+    "esperado": 200,
+    "obtenido": 400,
+    "resultado": "FALLA",
+    "detalle": ""
+  },
+  {
+    "area": "Cuyos",
+    "caso": "Eliminar un cuyo borra también sus evaluaciones (cascada)",
+    "esperado": 200,
+    "obtenido": 400,
+    "resultado": "FALLA",
+    "detalle": "2 evaluaciones huérfanas"
+  },
+  {
+    "area": "Rutas",
+    "caso": "Método no permitido (PATCH /cuyos)",
+    "esperado": 405,
+    "obtenido": 405,
+    "resultado": "PASA",
+    "detalle": "Método no permitido"
+  },
+  {
+    "area": "Rutas",
+    "caso": "Ruta inexistente responde 404 en JSON",
+    "esperado": 404,
+    "obtenido": 404,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Rutas",
+    "caso": "El historial de un cuyo es solo de lectura (POST no existe)",
+    "esperado": 404,
+    "obtenido": 404,
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "area": "Seguridad",
+    "caso": "Cerrar sesión invalida el token",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "PASA",
+    "detalle": "después: 401"
+  },
+  {
+    "area": "Servicio",
+    "caso": "/health detecta una base de datos de una versión anterior",
+    "esperado": 503,
+    "obtenido": 200,
+    "resultado": "FALLA",
+    "detalle": ""
+  },
+  {
+    "area": "Servicio",
+    "caso": "/health vuelve a responder bien con el esquema correcto",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "FALLA",
+    "detalle": "versión 2.0.0"
+  }
+]

@@ -1,0 +1,183 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Entorno</ion-title>
+    <ion-buttons slot="end">
+      <app-connection-status />
+    </ion-buttons>
+  </ion-toolbar>
+  <app-offline-banner />
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page location-grid">
+    <div class="column">
+      <!-- Estado del permiso -->
+      <div class="card permission">
+        <div class="permission-row">
+          <ion-icon name="location" class="big-icon"></ion-icon>
+          <div>
+            <h2>Ubicación</h2>
+            <p>
+              Permiso:
+              @switch (permission()) {
+                @case ('granted') {
+                  <ion-badge color="success">Concedido</ion-badge>
+                }
+                @case ('denied') {
+                  <ion-badge color="danger">Rechazado</ion-badge>
+                }
+                @default {
+                  <ion-badge color="medium">Sin solicitar</ion-badge>
+                }
+              }
+            </p>
+          </div>
+        </div>
+
+        <!-- Antes de pedir el permiso se explica para qué se usa -->
+        @if (!position() && !locationError()) {
+          <div class="rationale">
+            <p><strong>¿Para qué usamos tu ubicación?</strong></p>
+            <ul>
+              <li>Para consultar el <strong>clima donde viven tus cuyos</strong> y avisarte si hay riesgo de calor o frío.</li>
+              <li>Tu ubicación <strong>no se envía a nuestro servidor</strong>: solo se guarda en este dispositivo.</li>
+              <li>Puedes quitar el permiso cuando quieras desde los ajustes.</li>
+            </ul>
+          </div>
+        }
+
+        <ion-button expand="block" [disabled]="isLocating()" (click)="locate()">
+          @if (isLocating()) {
+            <ion-spinner slot="start" name="crescent"></ion-spinner>
+            Buscando tu ubicación...
+          } @else {
+            <ion-icon slot="start" [name]="position() ? 'refresh' : 'locate'"></ion-icon>
+            {{ position() ? 'Actualizar ubicación' : 'Permitir y obtener mi ubicación' }}
+          }
+        </ion-button>
+      </div>
+
+      <!-- Errores de ubicación: qué pasó y cómo solucionarlo -->
+      @if (locationError(); as kind) {
+        <div class="card error" [class.denied]="kind === 'denied'">
+          <div class="error-title">
+            <ion-icon [name]="kind === 'denied' ? 'lock-closed' : kind === 'disabled' ? 'navigate' : 'warning'"></ion-icon>
+            <strong>{{ errorMessage() }}</strong>
+          </div>
+          @switch (kind) {
+            @case ('denied') {
+              @if (isNative) {
+                <p>Sin el permiso no podemos saber el clima donde están tus cuyos. Para activarlo:</p>
+                <ol>
+                  <li>Abre <strong>Ajustes</strong> del teléfono → <strong>Apps</strong> → <strong>Cuyo Saludable</strong>.</li>
+                  <li>Entra a <strong>Permisos → Ubicación</strong>.</li>
+                  <li>Elige <strong>Permitir solo con la app en uso</strong> y vuelve aquí.</li>
+                </ol>
+              } @else {
+                <p>Toca el candado junto a la dirección de la página, permite la <strong>Ubicación</strong> y vuelve a intentarlo.</p>
+              }
+            }
+            @case ('disabled') {
+              <p>Activa la <strong>Ubicación</strong> desde el panel de ajustes rápidos del teléfono y vuelve a intentarlo.</p>
+            }
+            @default {
+              <p>Revisa que tengas señal de GPS o de red e inténtalo otra vez.</p>
+            }
+          }
+          @if (position()) {
+            <p class="hint">Mientras tanto se muestra la última ubicación guardada.</p>
+          }
+          <ion-button fill="outline" size="small" (click)="locate()">
+            <ion-icon slot="start" name="refresh"></ion-icon>
+            Intentar de nuevo
+          </ion-button>
+        </div>
+      }
+
+      <!-- Coordenadas -->
+      @if (position(); as point) {
+        <div class="card coords">
+          <h2 class="card-title">
+            <ion-icon name="navigate"></ion-icon>
+            Tus coordenadas
+            @if (isStalePosition()) {
+              <ion-badge color="medium">Guardadas · {{ point.timestamp | date: 'HH:mm' }}</ion-badge>
+            }
+          </h2>
+          <div class="coord-grid">
+            <div>
+              <span class="label">Latitud</span>
+              <strong class="value">{{ point.latitude | number: '1.6-6' }}</strong>
+              <small>{{ latitudeDms() }}</small>
+            </div>
+            <div>
+              <span class="label">Longitud</span>
+              <strong class="value">{{ point.longitude | number: '1.6-6' }}</strong>
+              <small>{{ longitudeDms() }}</small>
+            </div>
+          </div>
+          <p class="meta">
+            Precisión: ± {{ point.accuracy | number: '1.0-0' }} m
+            @if (point.altitude !== null) {
+              · Altitud: {{ point.altitude | number: '1.0-0' }} m
+            }
+            · {{ point.timestamp | date: 'dd/MM/yyyy HH:mm:ss' }}
+          </p>
+          <!-- Contexto: dónde estás respecto a la casa de tus cuyos -->
+          <ion-chip routerLink="/tabs/perfil/contexto" [color]="contextService.context().zone === 'casa' ? 'success' : 'medium'">
+            <ion-icon name="home"></ion-icon>
+            <ion-label>{{ zone() }}</ion-label>
+          </ion-chip>
+          <!-- Regla R4 (batería baja): el mapa descarga imágenes por la red, así que se oculta -->
+          @if (contextService.decisions().batterySaver) {
+            <p class="hint warn">Mapa oculto para ahorrar batería (regla R4).</p>
+          } @else {
+            <app-location-map [latitude]="point.latitude" [longitude]="point.longitude" [accuracy]="point.accuracy" />
+          }
+        </div>
+      }
+    </div>
+
+    <div class="column">
+      <!-- Funcionalidad basada en ubicación: clima para tus cuyos -->
+      @if (position()) {
+        <div class="card weather">
+          <h2 class="card-title"><ion-icon name="thermometer"></ion-icon> Clima para tus cuyos</h2>
+          @if (isLoadingWeather()) {
+            <div class="center-spinner"><ion-spinner name="crescent"></ion-spinner></div>
+          } @else if (weather(); as w) {
+            @if (weatherError()) {
+              <p class="hint warn">Sin conexión: se muestra el clima consultado el {{ w.time | date: 'dd/MM HH:mm' }}.</p>
+            }
+            <div class="temp-row">
+              <span class="temp">{{ w.temperature | number: '1.0-0' }}°C</span>
+              <div>
+                <strong>{{ description() }}</strong>
+                <p>Sensación {{ w.apparentTemperature | number: '1.0-0' }}°C · Humedad {{ w.humidity }} %</p>
+                <p>Hoy: máx. {{ w.todayMax | number: '1.0-0' }}°C · mín. {{ w.todayMin | number: '1.0-0' }}°C</p>
+              </div>
+            </div>
+            @if (climate(); as c) {
+              <div class="assessment" [class]="'assessment ' + c.level">
+                <ion-badge [color]="c.color">{{ c.title }}</ion-badge>
+                <ul>
+                  @for (tip of c.advice; track tip) {
+                    <li>{{ tip }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            <p class="hint">Datos del clima: Open-Meteo · Ideal para un cuyo: 18 a 24 °C</p>
+          } @else if (weatherError()) {
+            <p class="hint warn">No se pudo consultar el clima: revisa tu conexión a internet. Tus coordenadas sí están disponibles.</p>
+          }
+        </div>
+      } @else {
+        <div class="card empty">
+          <ion-icon name="thermometer"></ion-icon>
+          <p>Cuando obtengas tu ubicación verás aquí el clima donde viven tus cuyos y si hay riesgo de calor o frío.</p>
+        </div>
+      }
+    </div>
+  </div>
+</ion-content>

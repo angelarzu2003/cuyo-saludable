@@ -1,0 +1,1 @@
+import{Tn as ol}from"./main-EDBDVTPB.js";var c=(()=>{class t{transform(r){let e=Math.floor(r/12),s=r%12,i=e===1?`1 año`:`${e} a\xF1os`,n=s===1?`1 mes`:`${s} meses`;return e===0?n:s===0?i:`${i} y ${n}`}static{this.ɵfac=function(e){return new(e||t)}}static{this.ɵpipe=ol({name:`age`,type:t,pure:!0})}}return t})();export{c as t};

@@ -1,4 +1,4 @@
-# Cuyo Saludable — v2.0.0
+# Cuyo Saludable — v3.0.0
 
 Aplicación móvil/web hecha con **Ionic + Angular** para registrar a tus cuyos (cobayas) y evaluar si su dieta diaria es saludable.
 El usuario arma el menú del día como un "carrito" de alimentos, y el backend calcula un **puntaje de 0 a 100** con recomendaciones.
@@ -17,6 +17,14 @@ Cada evaluación se guarda en una base de datos MySQL. La app sigue funcionando 
 > con evidencia en el **emulador Android** (APK) y video en **[`MULTIMEDIA.md`](MULTIMEDIA.md)**.
 >
 > **Documentación de endpoints:** los 14 endpoints de la API con sus cuerpos, respuestas reales y errores en **[`ENDPOINTS.md`](ENDPOINTS.md)**.
+>
+> **Geolocalización (v2.1.0):** ubicación real con `@capacitor/geolocation`, permisos bien solicitados, coordenadas y mapa, **clima local y riesgo de calor o frío para los cuyos**, manejo de permisos rechazados, con video en el emulador en **[`GEOLOCALIZACION.md`](GEOLOCALIZACION.md)**.
+>
+> **Sensores (v2.2.0):** acelerómetro, giroscopio y orientación con `@capacitor/motion`, y vibración con `@capacitor/haptics`. Pestaña **Traslado**: mide las sacudidas y la inclinación de la transportadora en el viaje al veterinario, con datos en vivo, la explicación de cada evento, video en el emulador, el prompt de investigación y su validación, en **[`SENSORES.md`](SENSORES.md)**.
+>
+> **Integración final y auditoría (v3.0.0):** todo integrado en una sola app. Auditoría técnica del código hecho con IA: pruebas realizadas, 15 errores encontrados y corregidos, identificación del código generado con IA y un ejemplo real de código incorrecto de la IA, en **[`AUDITORIA.md`](AUDITORIA.md)**.
+>
+> **Reglas de contexto (v2.3.0):** la app cambia según 5 variables (conexión, zona respecto a la casa de los cuyos, clima de la casa, batería y traslado) con 4 reglas de decisión: clima de la casa en vivo, alerta de calor o frío, sugerir el modo traslado y ahorro de batería. Incluye el diagrama de reglas y 5 escenarios probados en el emulador, en **[`REGLAS_CONTEXTO.md`](REGLAS_CONTEXTO.md)**.
 
 | Capa       | Tecnología                                                            |
 |------------|-----------------------------------------------------------------------|
@@ -90,6 +98,10 @@ La versión 2.0 integra todo lo desarrollado en el curso en una sola aplicación
 | **Conectar Ionic con una API REST:** GET, POST, PUT, DELETE, servicios, errores, loading, capturas/video | [`EVIDENCIAS.md`](EVIDENCIAS.md) · capturas en `docs/evidencias/` · tag `v1.2.0` |
 | **Información local y remota:** persistencia local, consulta remota, sincronización, pérdida de internet, recuperación de conexión, estado offline/online visible, diagrama de sincronización | [`SINCRONIZACION.md`](SINCRONIZACION.md) · capturas en `docs/sincronizacion/` · v1.3.0 |
 | **Multimedia o interacción gráfica:** funcionalidad integrada, interfaz responsiva, evidencia en emulador, código, video, registro con IA | [`MULTIMEDIA.md`](MULTIMEDIA.md) · capturas y video en `docs/multimedia/` · v1.4.0 |
+| **Geolocalización real:** permisos, latitud y longitud, coordenadas visibles, funcionalidad basada en ubicación, errores y permisos rechazados, evidencia en dispositivo | [`GEOLOCALIZACION.md`](GEOLOCALIZACION.md) · capturas y video en `docs/geolocalizacion/` · v2.1.0 |
+| **Sensores del dispositivo:** aplicación leyendo el sensor, datos en pantalla, explicación del evento, código, video en dispositivo, prompt de investigación y validación | [`SENSORES.md`](SENSORES.md) · capturas y video en `docs/sensores/` · v2.2.0 |
+| **Integración final y auditoría:** aplicación integrada, pruebas, errores, correcciones, código generado con IA, ejemplo de código incorrecto, repositorio y APK | [`AUDITORIA.md`](AUDITORIA.md) · pruebas en `docs/auditoria/` · v3.0.0 |
+| **Reglas de contexto:** variables de contexto, reglas de decisión, código funcional, diagrama de reglas, escenarios de prueba, documento sobre cómo ayudó la IA | [`REGLAS_CONTEXTO.md`](REGLAS_CONTEXTO.md) · diagrama, capturas, videos y documento de la IA en `docs/reglas/` · v2.3.0 |
 
 ---
 
@@ -127,6 +139,14 @@ proyecto/
 ├── docs/sincronizacion/           # 18 capturas del modo offline y la sincronización + el script que las genera
 ├── MULTIMEDIA.md                  # Foto con cámara/galería y gráfica interactiva (evidencia en emulador)
 ├── ENDPOINTS.md                   # Documentación de los 14 endpoints (v2.0)
+├── GEOLOCALIZACION.md             # Ubicación real, clima para los cuyos y manejo de permisos (v2.1)
+├── docs/geolocalizacion/          # 8 capturas y video en el emulador + el script que los genera
+├── SENSORES.md                    # Acelerómetro, giroscopio, orientación y vibración: modo traslado (v2.2)
+├── docs/sensores/                 # 10 capturas, video, registro de vibraciones + el script que los genera
+├── REGLAS_CONTEXTO.md             # Variables de contexto y reglas de decisión (v2.3)
+├── AUDITORIA.md                   # Integración final y auditoría técnica (v3.0)
+├── docs/auditoria/                # Pruebas de la API (40 casos), regresión en Android y resultados
+├── docs/reglas/                   # Diagrama de reglas, capturas, videos por escenario, cómo ayudó la IA + script
 ├── docs/v2/                       # Demo de la v2.0 en el emulador: 13 capturas, video y scripts
 ├── docs/multimedia/               # Capturas (navegador y emulador Android), video .mp4 y scripts
 ├── api/                           # Backend PHP (API REST)
@@ -173,10 +193,11 @@ proyecto/
         │   ├── evaluation.interface.ts# EvaluationSummary, EvaluationDetail, EvaluationRequest...
         │   ├── sync.interface.ts      # PendingOperation (cola de sincronización), OfflineReason
         │   └── api.interface.ts       # Modelo JSON: ApiResponse<T>, LoginResponse, CuyoResponse...
-        ├── services/              # auth, cuyo, diet, photo (cámara/galería) — lógica de negocio del frontend
+        ├── services/              # auth, cuyo, diet, photo (cámara/galería), location y weather (geolocalización y clima), motion (sensores de movimiento), context (variables y reglas de contexto)
         ├── shared/                # Reutilizables: resultado, gráfica de puntaje, indicador y franja online/offline, pipe de edad, niveles de salud
         └── pages/                 # login, tabs, cuyos, cuyo-form, cuyo-detail,
-                                   # evaluate, history, evaluation-detail, profile
+                                   # evaluate, history, evaluation-detail, location (Entorno),
+                                   # trip (Traslado: sensores), profile, context (Contexto y reglas)
 ```
 
 ---
@@ -193,7 +214,10 @@ proyecto/
   ├─ /evaluar                      Formulario "carrito" (?cuyo=ID lo preselecciona)
   ├─ /historial                    Evaluaciones guardadas + pendientes offline
   │    └─ /:id                     Detalle de una evaluación
+  ├─ /entorno                      Geolocalización y clima para los cuyos (v2.1)
+  ├─ /traslado                     Sensores de movimiento: sacudidas e inclinación del viaje (v2.2)
   └─ /perfil                       Usuario, conexión, sincronizar, servidor, cerrar sesión
+       └─ /contexto                Variables de contexto y reglas de decisión (v2.3)
 ```
 
 Las páginas se cargan bajo demanda (*lazy loading*). Además, `guestGuard` evita volver al login si ya hay una sesión abierta.
@@ -366,7 +390,7 @@ npx cap open android           # abre Android Studio -> Build > Build APK(s)
 # o sin abrir Android Studio:  cd android && ./gradlew assembleDebug
 ```
 
-- El APK pide los permisos `INTERNET` y `ACCESS_NETWORK_STATE` (este último para que la app sepa al instante si el celular perdió la red).
+- El APK pide los permisos `INTERNET`, `ACCESS_NETWORK_STATE` (para saber al instante si el celular perdió la red) y `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` (pestaña **Entorno**; se piden al usarla, no al instalar). El plugin de vibración agrega `VIBRATE`, que no muestra diálogo; los sensores de movimiento (pestaña **Traslado**) no necesitan permiso. La batería (reglas de contexto) tampoco.
 - El celular y la PC con XAMPP deben estar en la **misma red WiFi**. En el emulador de Android Studio, la PC es `10.0.2.2`.
 - La URL del servidor se configura en el **login → "Servidor: …"** (antes de iniciar sesión) o en **Perfil → Servidor**. Ejemplo: `http://192.168.1.50/proyecto/api`. Con **Probar conexión** se comprueba antes de guardarla. Para saber la IP de tu PC, ejecuta `ipconfig`.
 - Si Windows bloquea la conexión, permite Apache en el Firewall (redes privadas).

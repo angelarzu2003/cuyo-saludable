@@ -1,0 +1,1 @@
+import{Jn as z,bt as Ti,dt as Ne,in as g}from"./main-EDBDVTPB.js";function w(t){t||(t=g(Ne));let i=new z(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(Ti(i))}export{w as t};

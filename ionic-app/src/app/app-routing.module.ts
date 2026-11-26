@@ -14,7 +14,10 @@ import { authGuard, guestGuard } from './core/auth.guard';
  *   ├─ /evaluar                  Formulario "carrito" (?cuyo=ID para preseleccionar)
  *   ├─ /historial                Evaluaciones guardadas y pendientes
  *   │    └─ /:id                 Detalle de una evaluación
+ *   ├─ /entorno                  Geolocalización y clima para los cuyos
+ *   ├─ /traslado                 Sensores de movimiento: sacudidas e inclinación del viaje
  *   └─ /perfil                   Usuario, sincronización y servidor
+ *        └─ /contexto            Variables de contexto y reglas de decisión
  */
 const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -52,8 +55,19 @@ const routes: Routes = [
         ],
       },
       {
+        path: 'entorno',
+        loadComponent: () => import('./pages/location/location.page').then((m) => m.LocationPage),
+      },
+      {
+        path: 'traslado',
+        loadComponent: () => import('./pages/trip/trip.page').then((m) => m.TripPage),
+      },
+      {
         path: 'perfil',
-        loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+        children: [
+          { path: '', loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage) },
+          { path: 'contexto', loadComponent: () => import('./pages/context/context.page').then((m) => m.ContextPage) },
+        ],
       },
       { path: '', redirectTo: 'cuyos', pathMatch: 'full' },
     ],

@@ -1,0 +1,97 @@
+[
+  {
+    "file": "01-sin-casa.png",
+    "note": "Antes de definir la casa: Mis cuyos invita a guardarla",
+    "scenario": ""
+  },
+  {
+    "file": "02-e1-contexto.png",
+    "note": "Escenario 1: en casa, con internet, clima ideal → solo R1 activa",
+    "scenario": "escenario-1-en-casa-clima-ideal"
+  },
+  {
+    "file": "03-e1-reglas.png",
+    "note": "Escenario 1: condiciones de R1 cumplidas; R2 no, porque el clima es ideal",
+    "scenario": "escenario-1-en-casa-clima-ideal"
+  },
+  {
+    "file": "04-e1-mis-cuyos.png",
+    "note": "Escenario 1: Mis cuyos muestra el clima de la casa (R1)",
+    "scenario": "escenario-1-en-casa-clima-ideal"
+  },
+  {
+    "file": "05-e2-contexto.png",
+    "note": "Escenario 2: casa en Mérida con calor → R1 y R2 activas",
+    "scenario": "escenario-2-en-casa-con-calor"
+  },
+  {
+    "file": "06-e2-reglas.png",
+    "note": "Escenario 2: R2 se cumple: en casa, con internet, clima al día y de riesgo",
+    "scenario": "escenario-2-en-casa-con-calor"
+  },
+  {
+    "file": "07-e2-alerta-calor.png",
+    "note": "Escenario 2: alerta de calor con recomendaciones en Mis cuyos (R2)",
+    "scenario": "escenario-2-en-casa-con-calor"
+  },
+  {
+    "file": "08-e3-mis-cuyos.png",
+    "note": "Escenario 3: sin internet las alertas de clima quedan en pausa",
+    "scenario": "escenario-3-sin-internet"
+  },
+  {
+    "file": "09-e3-contexto.png",
+    "note": "Escenario 3: variable Conexión = sin conexión → ninguna regla activa",
+    "scenario": "escenario-3-sin-internet"
+  },
+  {
+    "file": "10-e3-reconecta.png",
+    "note": "Escenario 3: vuelve la conexión y R1 y R2 se reactivan solas",
+    "scenario": "escenario-3-sin-internet"
+  },
+  {
+    "file": "11-e4-contexto.png",
+    "note": "Escenario 4: a 4.4 km de casa → R3 activa (R1 y R2 se apagan)",
+    "scenario": "escenario-4-fuera-de-casa"
+  },
+  {
+    "file": "12-e4-sugerir-traslado.png",
+    "note": "Escenario 4: Mis cuyos sugiere activar el modo traslado (R3)",
+    "scenario": "escenario-4-fuera-de-casa"
+  },
+  {
+    "file": "13-e4-traslado-en-curso.png",
+    "note": "Escenario 4: con el traslado en curso la sugerencia desaparece (variable Traslado)",
+    "scenario": "escenario-4-fuera-de-casa"
+  },
+  {
+    "file": "14-e5-contexto.png",
+    "note": "Escenario 5: batería al 15 % sin cargar → R4; R1 sigue, pero sin actualizar el clima solo",
+    "scenario": "escenario-5-bateria-baja"
+  },
+  {
+    "file": "15-e5-prioridad.png",
+    "note": "Escenario 5: R1 indica que su actualización automática está en pausa por R4",
+    "scenario": "escenario-5-bateria-baja"
+  },
+  {
+    "file": "16-e5-mis-cuyos.png",
+    "note": "Escenario 5: Mis cuyos avisa el modo ahorro (R4)",
+    "scenario": "escenario-5-bateria-baja"
+  },
+  {
+    "file": "17-e5-entorno-sin-mapa.png",
+    "note": "Escenario 5: Entorno oculta el mapa para ahorrar batería (R4)",
+    "scenario": "escenario-5-bateria-baja"
+  },
+  {
+    "file": "18-e5-traslado-ahorro.png",
+    "note": "Escenario 5: el traslado funciona sin gráfica en vivo ni vibración (R4)",
+    "scenario": "escenario-5-bateria-baja"
+  },
+  {
+    "file": "19-e5-cargando.png",
+    "note": "Escenario 5: al conectar el cargador R4 se desactiva",
+    "scenario": "escenario-5-bateria-baja"
+  }
+]

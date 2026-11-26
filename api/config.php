@@ -3,10 +3,12 @@
 // Configuración de conexión a la BD
 // =========================================
 
-$DB_HOST = 'localhost';
-$DB_NAME = 'cuyo_app';
-$DB_USER = 'root';
-$DB_PASS = '';
+// Se pueden cambiar con variables de entorno (ej. CUYO_DB_NAME=cuyo_app_test para las pruebas
+// automáticas), sin editar este archivo. En XAMPP no hace falta definir ninguna.
+$DB_HOST = getenv('CUYO_DB_HOST') ?: 'localhost';
+$DB_NAME = getenv('CUYO_DB_NAME') ?: 'cuyo_app';
+$DB_USER = getenv('CUYO_DB_USER') ?: 'root';
+$DB_PASS = getenv('CUYO_DB_PASS') ?: '';
 
 try {
     $pdo = new PDO(

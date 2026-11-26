@@ -1,0 +1,158 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Traslado</ion-title>
+    <ion-buttons slot="end">
+      <app-connection-status />
+    </ion-buttons>
+  </ion-toolbar>
+  <app-offline-banner />
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page trip-grid">
+    <div class="column">
+      <!-- Qué hace y controles -->
+      <div class="card">
+        <h2 class="card-title"><ion-icon name="car"></ion-icon> Modo traslado</h2>
+        @if (!motion.isRunning() && !result()) {
+          <p class="intro">
+            ¿Vas a llevar a tu cuyo al veterinario? Pon el teléfono <strong>acostado sobre la transportadora</strong> y la app medirá con
+            sus <strong>sensores de movimiento</strong> las sacudidas del viaje y si la transportadora va nivelada.
+          </p>
+          <p class="hint">No necesita permisos en Android y los datos no salen del teléfono.</p>
+        }
+        @if (motion.saverMode()) {
+          <p class="hint warn">Batería baja (regla R4): sin gráfica en vivo ni vibración; la pantalla se actualiza menos.</p>
+        }
+        <ion-item lines="none" class="toggle">
+          <ion-toggle [checked]="motion.vibrateOnJolt() && !motion.saverMode()" [disabled]="motion.saverMode()" (ionChange)="motion.vibrateOnJolt.set($event.detail.checked)">Vibrar en cada sacudida fuerte</ion-toggle>
+        </ion-item>
+        <ion-button expand="block" [color]="motion.isRunning() ? 'danger' : 'primary'" [disabled]="isStarting()" (click)="toggle()">
+          <ion-icon slot="start" [name]="motion.isRunning() ? 'stop-circle' : 'play-circle'"></ion-icon>
+          {{ motion.isRunning() ? 'Terminar traslado' : result() ? 'Iniciar otro traslado' : 'Iniciar traslado' }}
+        </ion-button>
+      </div>
+
+      <!-- Sin sensor, sin permiso o sin conexión segura -->
+      @if (errorKind(); as kind) {
+        <div class="card error">
+          <div class="error-title">
+            <ion-icon name="warning"></ion-icon>
+            <strong>{{ errorMessage() }}</strong>
+          </div>
+          @switch (kind) {
+            @case ('insecure') {
+              <p>Abre la página con <strong>https</strong> o usa la app instalada en el teléfono.</p>
+            }
+            @case ('denied') {
+              <p>En iPhone: <strong>Ajustes → Safari → Movimiento y orientación</strong>, actívalo y vuelve a intentarlo.</p>
+            }
+            @default {
+              <p>Prueba desde un teléfono o tableta: la mayoría de las computadoras no tienen acelerómetro.</p>
+            }
+          }
+        </div>
+      }
+
+      <!-- Lectura en vivo -->
+      @if (motion.isRunning() || motion.sample()) {
+        <div class="card">
+          <h2 class="card-title">
+            <ion-icon name="pulse-outline"></ion-icon> Movimiento
+            @if (motion.isRunning()) {
+              <ion-badge color="danger" class="rec">EN VIVO</ion-badge>
+            }
+          </h2>
+          <div class="now">
+            <ion-badge [color]="levels[motion.level()].color">{{ levels[motion.level()].label }}</ion-badge>
+            <span><strong>{{ motion.intensity() | number: '1.1-1' }}</strong> m/s²</span>
+          </div>
+          @if (!motion.saverMode()) {
+            <app-motion-chart [points]="motion.history()" />
+            <p class="hint">Intensidad sin la gravedad en los últimos 8 segundos.</p>
+          }
+        </div>
+      }
+
+      <!-- Resumen del traslado -->
+      @if (result(); as trip) {
+        <div class="card summary" [class]="trip.rating">
+          <h2 class="card-title">
+            <ion-icon name="stats-chart"></ion-icon>
+            {{ motion.isRunning() ? 'Traslado en curso' : trip.title }}
+          </h2>
+          <div class="stats">
+            <div><strong>{{ duration() }}</strong><span>Duración</span></div>
+            <div><strong>{{ trip.jolts }}</strong><span>Sacudidas</span></div>
+            <div><strong>{{ trip.maxIntensity | number: '1.1-1' }}</strong><span>Máxima m/s²</span></div>
+            <div><strong>{{ trip.calmPercent }} %</strong><span>En calma</span></div>
+          </div>
+          @if (!motion.isRunning()) {
+            <ul>
+              @for (tip of trip.advice; track tip) {
+                <li>{{ tip }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="column">
+      @if (motion.sample(); as sample) {
+        <!-- Nivel de la transportadora -->
+        <div class="card">
+          <h2 class="card-title"><ion-icon name="compass"></ion-icon> Nivel de la transportadora</h2>
+          <app-level-bubble [gravity]="gravity()" />
+          @if (tilt() !== null) {
+            <p class="center" [class.warn]="tilt()! > tiltLimit">
+              Inclinación: <strong>{{ tilt() | number: '1.0-0' }}°</strong> ·
+              {{ tilt()! > tiltLimit ? 'Inclinada: tu cuyo puede resbalar' : 'Nivelada' }}
+            </p>
+          }
+        </div>
+
+        <!-- Datos crudos de los sensores -->
+        <div class="card">
+          <h2 class="card-title"><ion-icon name="hardware-chip"></ion-icon> Datos de los sensores</h2>
+          <table class="sensor-table">
+            <thead>
+              <tr><th>Sensor</th><th>X / α</th><th>Y / β</th><th>Z / γ</th></tr>
+            </thead>
+            <tbody>
+              @if (sample.accelerationIncludingGravity; as a) {
+                <tr><td>Acelerómetro con gravedad <small>m/s²</small></td><td>{{ a.x | number: '1.2-2' }}</td><td>{{ a.y | number: '1.2-2' }}</td><td>{{ a.z | number: '1.2-2' }}</td></tr>
+              }
+              @if (sample.acceleration; as a) {
+                <tr><td>Aceleración lineal <small>m/s²</small></td><td>{{ a.x | number: '1.2-2' }}</td><td>{{ a.y | number: '1.2-2' }}</td><td>{{ a.z | number: '1.2-2' }}</td></tr>
+              }
+              @if (sample.rotationRate; as r) {
+                <tr><td>Giroscopio <small>°/s</small></td><td>{{ r.alpha | number: '1.1-1' }}</td><td>{{ r.beta | number: '1.1-1' }}</td><td>{{ r.gamma | number: '1.1-1' }}</td></tr>
+              }
+              @if (motion.orientation(); as o) {
+                <tr><td>Orientación <small>°</small></td><td>{{ o.alpha | number: '1.0-0' }}</td><td>{{ o.beta | number: '1.0-0' }}</td><td>{{ o.gamma | number: '1.0-0' }}</td></tr>
+              }
+            </tbody>
+          </table>
+          <p class="hint">
+            {{ motion.frequency() }} lecturas por segundo · {{ result()?.samples ?? 0 }} lecturas en total
+            @if (!sample.rotationRate) {
+              · Este dispositivo no tiene giroscopio
+            }
+          </p>
+        </div>
+      }
+
+      <!-- Explicación de los eventos -->
+      <div class="card explain">
+        <h2 class="card-title"><ion-icon name="information-circle"></ion-icon> ¿Qué mide cada dato?</h2>
+        <ul>
+          <li><strong>Acelerómetro con gravedad:</strong> la fuerza en cada eje. En reposo y boca arriba marca Z ≈ 9.81 (la gravedad).</li>
+          <li><strong>Aceleración lineal:</strong> lo mismo sin la gravedad. Un bache o un frenón la hacen subir; con ella se cuentan las sacudidas.</li>
+          <li><strong>Giroscopio:</strong> qué tan rápido gira el teléfono (grados por segundo), por ejemplo en una curva.</li>
+          <li><strong>Orientación:</strong> hacia dónde apunta (α, 0 a 360°) y cuánto está inclinado al frente (β) y a los lados (γ).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</ion-content>

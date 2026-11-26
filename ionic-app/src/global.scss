@@ -162,3 +162,17 @@ body.app-offline ion-toolbar.ion-color-primary {
   --ion-color-contrast: #ffffff !important;
   transition: background-color 0.3s;
 }
+
+/* Título dentro de una tarjeta, con ícono a la izquierda */
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 800;
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -45,8 +46,10 @@ export class LoginPage {
       const health = await this.api.checkHealth(url);
       this.api.setBaseUrl(url);
       await this.notify.success(`✅ Conectado a ${health.service} v${health.version}`);
-    } catch {
-      await this.notify.error(null, 'La API no responde en esa URL. Revisa la IP y que XAMPP esté encendido.');
+    } catch (error) {
+      // Si el servidor respondió con un motivo (ej. base de datos desactualizada), se muestra ese motivo
+      const serverMessage = error instanceof HttpErrorResponse && error.status > 0 ? error.error?.message : null;
+      await this.notify.error(null, serverMessage || 'La API no responde en esa URL. Revisa la IP y que XAMPP esté encendido.');
     }
   }
 

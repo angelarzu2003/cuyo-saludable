@@ -15,6 +15,9 @@
   </ion-refresher>
 
   <div class="page">
+    <!-- Avisos que cambian según el contexto (reglas R1 a R4) -->
+    <app-context-banner />
+
     @if (isLoading()) {
       <div class="center-spinner"><ion-spinner name="crescent"></ion-spinner></div>
     } @else {

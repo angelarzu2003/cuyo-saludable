@@ -1,0 +1,1 @@
+import{n as E}from"./chunk-YFe7A5GG.js";var i=class extends E{constructor(){super(),this.registerWindowListener(`devicemotion`,`accel`),this.registerWindowListener(`deviceorientation`,`orientation`)}};export{i as MotionWeb};

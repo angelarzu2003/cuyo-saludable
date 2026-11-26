@@ -1,0 +1,156 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/perfil" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Contexto y reglas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refresh()" [disabled]="contextService.isRefreshing()" aria-label="Actualizar contexto">
+        @if (contextService.isRefreshing()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <ion-icon slot="icon-only" name="refresh"></ion-icon>
+        }
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page context-grid">
+    <div class="column">
+      <!-- Variables de contexto en vivo -->
+      <div class="card">
+        <h2 class="card-title"><ion-icon name="pulse-outline"></ion-icon> Variables de contexto</h2>
+        <div class="vars">
+          <div [class.on]="ctx().online">
+            <ion-icon [name]="ctx().online ? 'wifi' : 'cloud-offline-outline'"></ion-icon>
+            <span>Conexión</span>
+            <strong>{{ ctx().online ? 'En línea' : 'Sin conexión' }}</strong>
+          </div>
+          <div [class.on]="ctx().zone === 'casa'">
+            <ion-icon name="home"></ion-icon>
+            <span>Zona</span>
+            <strong>{{ zoneText() }}</strong>
+          </div>
+          <div [class.on]="!!ctx().homeClimate">
+            <ion-icon name="thermometer"></ion-icon>
+            <span>Clima de la casa</span>
+            <strong>
+              @if (ctx().homeClimate; as climate) {
+                {{ ctx().homeTemperature }} °C · {{ climate.title }}
+              } @else {
+                Sin datos
+              }
+            </strong>
+          </div>
+          <div [class.on]="!!ctx().battery && ctx().battery!.level > lowBattery">
+            <ion-icon [name]="ctx().battery && ctx().battery!.level <= lowBattery ? 'battery-dead' : 'battery-full'"></ion-icon>
+            <span>Batería</span>
+            <strong>{{ batteryText() }}</strong>
+          </div>
+          <div [class.on]="ctx().tripActive">
+            <ion-icon name="car"></ion-icon>
+            <span>Traslado</span>
+            <strong>{{ ctx().tripActive ? 'En curso' : 'Sin traslado' }}</strong>
+          </div>
+        </div>
+        @if (contextService.lastRefresh(); as at) {
+          <p class="hint">Leído a las {{ at | date: 'HH:mm:ss' }}. Las reglas se recalculan solas cuando cambia una variable.</p>
+        }
+      </div>
+
+      <!-- Resumen: qué está cambiando ahora en la app y por qué regla -->
+      <div class="card decisions">
+        <h2 class="card-title"><ion-icon name="git-branch"></ion-icon> Decisiones de la app</h2>
+        <div class="rule-chips">
+          @for (rule of contextService.rules(); track rule.id) {
+            <span [class.on]="rule.active">{{ rule.id }}</span>
+          }
+        </div>
+        @let d = contextService.decisions();
+        <ul class="checks">
+          <li [class.met]="d.homeWeather">
+            <ion-icon [name]="d.homeWeather ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+            <span>Clima de la casa en Mis cuyos <small>(R1)</small></span>
+          </li>
+          <li [class.met]="d.autoRefreshWeather">
+            <ion-icon [name]="d.autoRefreshWeather ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+            <span>
+              El clima se actualiza solo
+              <small>({{ d.homeWeather && !d.autoRefreshWeather ? 'en pausa por R4' : 'R1' }})</small>
+            </span>
+          </li>
+          <li [class.met]="d.climateAlert">
+            <ion-icon [name]="d.climateAlert ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+            <span>Alerta de calor o frío <small>(R2)</small></span>
+          </li>
+          <li [class.met]="d.suggestTrip">
+            <ion-icon [name]="d.suggestTrip ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+            <span>Sugerir el modo traslado <small>(R3)</small></span>
+          </li>
+          <li [class.met]="d.batterySaver">
+            <ion-icon [name]="d.batterySaver ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+            <span>Ahorro de batería: sin mapa, sin gráfica ni vibración <small>(R4)</small></span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Zona de la casa -->
+      <div class="card">
+        <h2 class="card-title"><ion-icon name="home"></ion-icon> Casa de tus cuyos</h2>
+        @if (home(); as h) {
+          <p class="small">
+            Centro: {{ h.latitude | number: '1.5-5' }}, {{ h.longitude | number: '1.5-5' }} · Radio: {{ radiusText() }}<br />
+            Guardada el {{ h.savedAt | date: 'dd/MM/yyyy HH:mm' }}
+          </p>
+        } @else {
+          <p class="small">
+            Guarda dónde viven tus cuyos. Con ella la app sabe si estás en casa (para avisarte del clima) o fuera (para sugerirte el
+            modo traslado). Solo se guarda en este teléfono.
+          </p>
+        }
+        <ion-segment [value]="selectedRadius()" (ionChange)="changeRadius($event.detail.value)">
+          @for (r of radii; track r) {
+            <ion-segment-button [value]="r"><ion-label>{{ r < 1000 ? r + ' m' : '1 km' }}</ion-label></ion-segment-button>
+          }
+        </ion-segment>
+        <ion-button expand="block" fill="outline" [disabled]="isSavingHome()" (click)="saveHome()">
+          <ion-icon slot="start" name="locate"></ion-icon>
+          {{ home() ? 'Mover la casa a mi ubicación actual' : 'Usar mi ubicación actual como casa' }}
+        </ion-button>
+        @if (homeError()) {
+          <p class="hint warn">{{ homeError() }}</p>
+        }
+        @if (home()) {
+          <ion-button expand="block" fill="clear" color="medium" size="small" (click)="contextService.removeHome()">Quitar la casa</ion-button>
+        }
+      </div>
+    </div>
+
+    <div class="column">
+      <!-- Reglas de decisión -->
+      @for (rule of contextService.rules(); track rule.id) {
+        <div class="card rule" [class.active]="rule.active">
+          <div class="rule-head">
+            <span class="rule-id">{{ rule.id }}</span>
+            <strong>{{ rule.name }}</strong>
+            <ion-badge [color]="rule.active ? 'success' : 'medium'">{{ rule.active ? 'Activa' : 'Inactiva' }}</ion-badge>
+          </div>
+          <ul class="checks">
+            @for (condition of rule.conditions; track condition.label) {
+              <li [class.met]="condition.met">
+                <ion-icon [name]="condition.met ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+                <span>{{ condition.label }} <small>({{ condition.value }})</small></span>
+              </li>
+            }
+          </ul>
+          <p class="action"><strong>Entonces:</strong> {{ rule.action }}</p>
+          @if (rule.note) {
+            <p class="hint warn">{{ rule.note }}</p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</ion-content>

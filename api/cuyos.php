@@ -154,7 +154,7 @@ function parse_photo(array $data): ?array
 function validate_cuyo(array $data): array
 {
     $cuyo = [
-        'name' => trim($data['name'] ?? ''),
+        'name' => trim(body_string($data, 'name')),
         'sex' => $data['sex'] ?? '',
         'age_months' => filter_var($data['age_months'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 120]]),
         'weight_g' => filter_var($data['weight_g'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 50, 'max_range' => 3000]]),

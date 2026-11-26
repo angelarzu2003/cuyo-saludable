@@ -215,9 +215,15 @@ try {
   airplane(false);
   fs.writeFileSync(path.join(OUT, 'capturas.json'), JSON.stringify(results, null, 2));
   await device.close().catch(() => {});
-  adb('shell', 'pkill', '-INT', 'screenrecord');
+  try {
+    adb('shell', 'pkill', '-INT', 'screenrecord');
+  } catch {
+    // La grabación ya terminó sola (límite de tiempo de screenrecord): no hay nada que detener
+  }
   await sleep(3000);
   recorder.kill();
   adb('pull', VIDEO_ON_DEVICE, path.join(OUT, 'demo-cuyo-saludable-v2.mp4'));
   adb('shell', 'settings', 'put', 'system', 'show_touches', '0');
 }
+// La conexión de Playwright con el dispositivo puede quedar abierta y el proceso no terminaría: se cierra aquí
+process.exit(process.exitCode ?? 0);

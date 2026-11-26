@@ -1,0 +1,14 @@
+gradlew :app:lintDebug  ·  25/11/2026, ANTES de las correcciones
+Resumen transcrito de app/build/reports/lint-results-debug.txt durante la auditoría.
+
+1 error, 16 warnings
+
+ERROR   [PropertyEscape]   local.properties:1: Windows file separators (\) and drive letter separators (':')
+                           must be escaped (\) in property files; use D\:/Android             -> E-10
+WARNING [ManifestOrder]    AndroidManifest.xml:40: <uses-permission> tag appears after <application> tag  -> E-11
+WARNING [UnusedResources]  x7 (recursos de la plantilla de Capacitor)                         -> aceptadas
+WARNING [MonochromeLauncherIcon] x2 (ícono adaptativo sin versión monocromática)              -> aceptadas
+WARNING [IconDipSize] [IconDuplicatesConfig] [IconLocation] [ObsoleteSdkInt] (imágenes de la plantilla) -> aceptadas
+WARNING [GradleDependency] appcompat 1.7.1 -> 1.8.0 · [AndroidGradlePluginVersion] Gradle 8.14.3 -> 8.14.8 -> aceptadas
+
+Después de las correcciones: ver android-lint-despues.txt (0 errores, 15 advertencias aceptadas).

@@ -1,0 +1,17 @@
+npm audit --omit=dev  ·  25/11/2026, ANTES de la actualización (Angular 22.0.1)
+Resumen transcrito de la salida de `npm audit --omit=dev --json` durante la auditoría.
+
+9 vulnerabilities (6 moderate, 3 high)
+
+Paquete                           Gravedad  Directo  Corrección          Detalle
+@angular/common                   high      sí       @angular/*@22.3.0    Cache-Key Ambiguity in HttpTransferCache (>=22.0.0-next.0 <22.0.2)
+@angular/router                   high      sí       @angular/*@22.3.0    Angular SSR: Denial of Service via Numeric URL Matrix Parameters
+zod                               high      no       npm audit fix        Zod can exhaust memory while validating oversized constrained collections (<4.6.6)
+@angular/compiler                 moderate  sí       @angular/*@22.3.0    Sanitization bypass via directive host bindings (>=22.0.0 <22.1.0)
+@angular/core                     moderate  sí       @angular/*@22.3.0    Sanitization bypass via directive host bindings (>=22.0.0 <22.1.0)
+@angular/forms                    moderate  sí       @angular/*@22.3.0    (por @angular/common, core, platform-browser)
+@angular/platform-browser         moderate  sí       @angular/*@22.3.0    (por @angular/common, core)
+@angular/platform-browser-dynamic moderate  sí       @angular/*@22.3.0    (por @angular/common, compiler, core, platform-browser)
+@angular/service-worker           moderate  sí       @angular/*@22.3.0    (por @angular/core)
+
+Después de actualizar los 12 paquetes @angular/* a 22.3.0: ver npm-audit-despues.txt (0 vulnerabilidades).

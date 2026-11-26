@@ -10,16 +10,19 @@ import { ConnectionStatusComponent } from '../../shared/connection-status.compon
 import { OfflineBannerComponent } from '../../shared/offline-banner.component';
 import { Cuyo } from '../../interfaces';
 import { HEALTH_LEVELS } from '../../shared/health-levels';
+import { ContextService } from '../../services/context.service';
+import { ContextBannerComponent } from '../../shared/context-banner.component';
 
 /** Lista de cuyos del usuario (READ del CRUD). */
 @Component({
   selector: 'app-cuyos',
-  imports: [IonicModule, RouterLink, AgePipe, OfflineBannerComponent, ConnectionStatusComponent],
+  imports: [IonicModule, RouterLink, AgePipe, OfflineBannerComponent, ConnectionStatusComponent, ContextBannerComponent],
   templateUrl: './cuyos.page.html',
 })
 export class CuyosPage {
   private cuyoService = inject(CuyoService);
   private notify = inject(NotifyService);
+  private context = inject(ContextService);
 
   readonly levels = HEALTH_LEVELS;
   cuyos = signal<Cuyo[]>([]);
@@ -35,6 +38,8 @@ export class CuyosPage {
   /** Ionic llama a este método cada vez que se entra a la página (ej. al volver de editar). */
   ionViewWillEnter() {
     this.load();
+    // Vuelve a leer la ubicación y la batería: las reglas de contexto deciden qué avisos mostrar
+    void this.context.refresh();
   }
 
   async load(refresher?: RefresherCustomEvent) {

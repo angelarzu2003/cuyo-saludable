@@ -1,0 +1,1 @@
+var e={excelente:{title:`¡Excelente! Tu cuyo está sano y feliz`,emoji:`🥳`,color:`success`},buena:{title:`Buena dieta, pero puede mejorar`,emoji:`🙂`,color:`primary`},regular:{title:`Dieta deficiente, podría enfermar`,emoji:`😟`,color:`warning`},peligro:{title:`¡Peligro! Esta dieta daña su salud`,emoji:`🚨`,color:`danger`}};export{e as t};

@@ -1,0 +1,115 @@
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > se suscribe a los eventos "accel" y "orientation" del plugin 57ms
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > muestra cada lectura: vectores, frecuencia, intensidad y orientación 68ms
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > sin aceleración lineal, calcula la intensidad con la que incluye la gravedad 69ms
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > vibra con una sacudida fuerte, salvo que se desactive 32ms
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > al terminar deja de escuchar los sensores y guarda el resumen 10ms
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > si en 3 s no llega ninguna lectura válida, avisa que no hay sensor 17ms
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > en iPhone pide el permiso y, si se rechaza, no empieza 21ms
+ ✓  app  src/app/services/motion.service.spec.ts > MotionService (acelerómetro, giroscopio y orientación) > sin el evento devicemotion o fuera de https, explica por qué no puede leer los sensores 74ms
+ ✓  app  src/app/services/location.service.spec.ts > LocationService (geolocalización) > si el permiso no se ha pedido, lo solicita antes de leer la ubicación 51ms
+ ✓  app  src/app/services/location.service.spec.ts > LocationService (geolocalización) > guarda la última ubicación en el dispositivo 7ms
+ ✓  app  src/app/services/location.service.spec.ts > LocationService (geolocalización) > si el usuario rechaza el permiso, lanza un error "denied" y no intenta leer la ubicación 5ms
+ ✓  app  src/app/services/location.service.spec.ts > LocationService (geolocalización) > tras un rechazo anterior vuelve a pedir el permiso (Android decide si muestra el diálogo) 4ms
+ ✓  app  src/app/services/location.service.spec.ts > LocationService (geolocalización) > si Android responde "prompt-with-rationale" tras el diálogo, es un rechazo: no se pide otra vez 6ms
+ ✓  app  src/app/services/location.service.spec.ts > LocationService (geolocalización) > con la ubicación del teléfono apagada, el error es "disabled" 7ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > { code: 'OS-PLUG-GLOC-0003', message: 'Location permission request was denied.' } -> denied 2ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > { code: 'OS-PLUG-GLOC-0009', message: 'Request to enable location was denied.' } -> disabled 1ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > { code: 'OS-PLUG-GLOC-0010', message: 'Could not obtain location in time.' } -> timeout 1ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > { code: 'OS-PLUG-GLOC-0017', message: 'Network and Location turned off.' } -> disabled 28ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > { code: 1, message: 'User denied Geolocation' } -> denied 11ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > { code: 3, message: 'Timeout expired' } -> timeout 12ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > { code: 2, message: 'Position unavailable' } -> unavailable 0ms
+ ✓  app  src/app/services/location.service.spec.ts > toLocationError (Android y navegador) > Error: algo inesperado -> unavailable 68ms
+ ✓  app  src/app/services/photo.service.spec.ts > PhotoService (cámara y galería) > pide a la cámara una foto de buena calidad, con la orientación corregida 8ms
+ ✓  app  src/app/services/photo.service.spec.ts > PhotoService (cámara y galería) > si el usuario cancela la cámara devuelve null (no es un error) 6ms
+ ✓  app  src/app/services/photo.service.spec.ts > PhotoService (cámara y galería) > si no elige nada en la galería devuelve null 6ms
+ ✓  app  src/app/services/photo.service.spec.ts > PhotoService (cámara y galería) > otros errores (ej. permiso denegado) se informan 7ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > distancia con haversine: 1 grado de latitud ≈ 111.2 km 1ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > zona: en casa, fuera, sin casa y sin ubicación reciente 3ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > el último clima solo es "clima de la casa" si se consultó cerca de la casa 1ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '1. En casa, con internet, clima ideal' → [ 'R1' ] 3ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '2. En casa, con internet, calor de 30…' → [ 'R1', 'R2' ] 1ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '3. En casa, con internet, frío de 8 °C' → [ 'R1', 'R2' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '4. En casa SIN internet y calor' → [] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '5. En casa, calor, pero el clima es d…' → [ 'R1' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '6. Fuera de casa' → [ 'R3' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '7. Fuera de casa con traslado en curso' → [] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '8. En casa con batería al 15 %' → [ 'R1', 'R4' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '9. Batería al 15 % pero cargando' → [ 'R1' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '10. Batería justo en el límite (20 %)' → [ 'R1', 'R4' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '11. Navegador sin Battery API' → [ 'R1' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '12. Sin casa definida' → [] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > '13. Fuera, sin internet y batería baja' → [ 'R3', 'R4' ] 0ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > cada regla informa qué condición falló y con qué valor 1ms
+ ✓  app  src/app/shared/context-rules.spec.ts > Reglas de contexto > prioridad: con batería baja (R4) el clima de la casa se sigue mostrando, pero ya no se actualiza solo 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > descarta lecturas incompletas: el navegador de una PC entrega ejes en null 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > intensidad: usa la aceleración lineal y, si no hay, |a con gravedad| − 9.81 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > clasifica el movimiento en calma, movimiento y sacudida (límites incluidos) 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > inclinación: 0° boca arriba, 90° de pie, 45° a medio camino 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > la burbuja se va hacia el lado más alto 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > filtro de la gravedad: sigue una inclinación sostenida, pero un golpe corto casi no lo mueve 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > un bache de varias lecturas seguidas cuenta como una sola sacudida 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > califica el traslado 1ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > duración en m:ss 0ms
+ ✓  app  src/app/shared/motion.spec.ts > Sensores de movimiento (cálculos) > gráfica: los puntos nuevos quedan a la derecha y las líneas límite en su altura 1ms
+ ✓  app  src/app/core/storage.service.spec.ts > StorageService > guarda y lee objetos como JSON 1ms
+ ✓  app  src/app/core/storage.service.spec.ts > StorageService > devuelve null si la clave no existe o el dato está corrupto 1ms
+ ✓  app  src/app/core/storage.service.spec.ts > StorageService > borra solo las claves con el prefijo indicado 3ms
+ ✓  app  src/app/shared/climate.spec.ts > Clima para los cuyos > clasifica la temperatura en los 5 niveles 1ms
+ ✓  app  src/app/shared/climate.spec.ts > Clima para los cuyos > respeta los límites: 18 °C ya es ideal y 28 °C ya es peligro 0ms
+ ✓  app  src/app/shared/climate.spec.ts > Clima para los cuyos > la humedad alta con calor suma 2 °C (al cuyo le cuesta más eliminar el calor) 1ms
+ ✓  app  src/app/shared/climate.spec.ts > Clima para los cuyos > en peligro de calor recomienda sombra, agua y veterinario 1ms
+ ✓  app  src/app/shared/climate.spec.ts > Clima para los cuyos > avisa si hoy hará calor o frío aunque ahora el clima sea ideal 0ms
+ ✓  app  src/app/shared/climate.spec.ts > Clima para los cuyos > convierte coordenadas a grados, minutos y segundos con su hemisferio 0ms
+ ✓  app  src/app/shared/location-map.component.spec.ts > tileView (mapa de OpenStreetMap) > ubica Lima en la tesela correcta a zoom 16 (proyección Web Mercator) 7ms
+ ✓  app  src/app/shared/location-map.component.spec.ts > tileView (mapa de OpenStreetMap) > arma una cuadrícula de 3x3 teselas con el punto en la tesela central 1ms
+ ✓  app  src/app/shared/location-map.component.spec.ts > tileView (mapa de OpenStreetMap) > el círculo de precisión crece con la imprecisión, con un mínimo visible 0ms
+ ✓  app  src/app/core/connectivity.service.spec.ts > ConnectivityService (pérdida y recuperación de conexión) > el evento "offline" del navegador marca sin conexión por falta de internet 10ms
+ ✓  app  src/app/core/connectivity.service.spec.ts > ConnectivityService (pérdida y recuperación de conexión) > si el navegador tiene internet pero la API no responde, el motivo es el servidor 3ms
+ ✓  app  src/app/core/connectivity.service.spec.ts > ConnectivityService (pérdida y recuperación de conexión) > solo emite cuando el estado cambia (no repite avisos) 4ms
+ ✓  app  src/app/core/connectivity.service.spec.ts > ConnectivityService (pérdida y recuperación de conexión) > check() consulta /health sin barra de carga para saber si el servidor volvió 5ms
+ ✓  app  src/app/shared/age.pipe.spec.ts > AgePipe > muestra solo meses cuando es menor de un año 1ms
+ ✓  app  src/app/shared/age.pipe.spec.ts > AgePipe > muestra solo años cuando son años exactos 1ms
+ ✓  app  src/app/shared/age.pipe.spec.ts > AgePipe > combina años y meses 0ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > escrituras > en línea envía directo al servidor con un client_id y no usa la cola 44ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > escrituras > sin conexión guarda el cambio en la cola y en el dispositivo (persistencia local) 10ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > escrituras > si la conexión se cae durante la petición, la encola con el MISMO client_id 42ms
+ ✓  app  src/app/services/context.service.spec.ts > ContextService (variables de contexto y reglas en vivo) > lee la batería como porcentaje 40ms
+ ✓  app  src/app/services/context.service.spec.ts > ContextService (variables de contexto y reglas en vivo) > al actualizar, solo lee la ubicación si el permiso ya está concedido (nunca muestra el diálogo) 13ms
+ ✓  app  src/app/services/context.service.spec.ts > ContextService (variables de contexto y reglas en vivo) > guardar la casa activa R1 y la regla trae sola el clima de la casa; con calor se activa R2 35ms
+ ✓  app  src/app/services/context.service.spec.ts > ContextService (variables de contexto y reglas en vivo) > sin conexión se apagan R1 y R2 20ms
+ ✓  app  src/app/services/context.service.spec.ts > ContextService (variables de contexto y reglas en vivo) > batería baja (R4) pone el modo traslado en ahorro 8ms
+ ✓  app  src/app/services/context.service.spec.ts > ContextService (variables de contexto y reglas en vivo) > quitar la casa desactiva las reglas de zona 5ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > arma la URL REST y agrega el token Bearer 54ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > envía el cuerpo JSON en POST 22ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > convierte un 400 en ApiError de validación con el mensaje del servidor 7ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > sin respuesta del servidor: ApiError "network" y marca sin conexión 7ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > escrituras > errores de validación no se encolan: se informan al usuario 8ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > vista local y compactación de la cola > un cuyo creado offline aparece en la lista con id temporal negativo 49ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > vista local y compactación de la cola > editar un cuyo creado offline modifica la creación pendiente (no agrega otra operación) 6ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > vista local y compactación de la cola > eliminar un cuyo creado offline borra todos sus cambios: no hay nada que enviar 6ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > vista local y compactación de la cola > dos ediciones del mismo cuyo: solo se guarda la última 4ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > vista local y compactación de la cola > al unir ediciones conserva la foto nueva aunque la última edición no la cambie 5ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > vista local y compactación de la cola > oculta las evaluaciones con eliminación pendiente 6ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > sincronización al recuperar la conexión > sube la cola en orden y cambia el id temporal por el real en las operaciones siguientes 8ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > 401 con sesión: cierra la sesión y vuelve al login 28ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > getCached devuelve la última copia guardada cuando no hay conexión 25ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > sin conexión conocida, getCached responde con la copia local sin esperar a la red 7ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > las peticiones silenciosas (latido de conexión) no muestran la barra de carga 7ms
+ ✓  app  src/app/core/api.service.spec.ts > ApiService + interceptores (cliente HTTP de la API) > muestra la barra de carga mientras la petición está en curso (también si falla) 12ms
+ ✓  app  src/app/shared/score-chart.component.spec.ts > buildScoreChart (geometría de la gráfica) > ordena de la más antigua a la más reciente, de izquierda a derecha 43ms
+ ✓  app  src/app/shared/score-chart.component.spec.ts > buildScoreChart (geometría de la gráfica) > un puntaje más alto se dibuja más arriba (y menor en SVG) 1ms
+ ✓  app  src/app/shared/score-chart.component.spec.ts > buildScoreChart (geometría de la gráfica) > calcula promedio, mejor puntaje y tendencia (último - primero) 1ms
+ ✓  app  src/app/shared/score-chart.component.spec.ts > buildScoreChart (geometría de la gráfica) > con una sola evaluación muestra el punto pero no la línea 1ms
+ ✓  app  src/app/shared/score-chart.component.spec.ts > buildScoreChart (geometría de la gráfica) > dibuja como máximo las 10 evaluaciones más recientes 3ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > sincronización al recuperar la conexión > después de subir, descarga la información del servidor a la caché local 26ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > sincronización al recuperar la conexión > si sigue sin conexión a mitad de la subida, conserva lo que falta para reintentar 10ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > sincronización al recuperar la conexión > si el servidor rechaza un cambio (ej. cuyo eliminado), lo descarta y avisa 6ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > sincronización al recuperar la conexión > eliminar algo que ya no existe en el servidor cuenta como sincronizado 13ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > sincronización al recuperar la conexión > al recuperar la conexión sincroniza solo, sin que el usuario haga nada 75ms
+ ✓  app  src/app/core/sync.service.spec.ts > SyncService (sincronización local <-> remota) > migra las evaluaciones pendientes de la cola de la versión 1.2 8ms
+ ✓  app  src/app/shared/score-chart.component.spec.ts > ScoreChartComponent (interacción) > dibuja un punto por evaluación y muestra la más reciente por defecto 238ms
+ ✓  app  src/app/shared/score-chart.component.spec.ts > ScoreChartComponent (interacción) > al tocar un punto muestra los datos de esa evaluación 96ms
+ ✓  app  src/app/app.component.spec.ts > AppComponent > se crea e intenta sincronizar los pendientes al iniciar 101ms
+ Test Files  15 passed (15)
+      Tests  113 passed (113)

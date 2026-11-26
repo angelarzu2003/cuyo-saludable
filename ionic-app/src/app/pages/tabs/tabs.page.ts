@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular/lazy';
 import { SyncService } from '../../core/sync.service';
+import { MotionService } from '../../services/motion.service';
 
 /** Contenedor con la barra de pestañas inferior. Cada pestaña es una ruta hija. */
 @Component({
@@ -27,6 +28,19 @@ import { SyncService } from '../../core/sync.service';
           }
         </ion-tab-button>
 
+        <ion-tab-button tab="entorno">
+          <ion-icon name="location"></ion-icon>
+          <ion-label>Entorno</ion-label>
+        </ion-tab-button>
+
+        <ion-tab-button tab="traslado">
+          <ion-icon name="car"></ion-icon>
+          <ion-label>Traslado</ion-label>
+          @if (motion.isRunning()) {
+            <ion-badge color="danger">•</ion-badge>
+          }
+        </ion-tab-button>
+
         <ion-tab-button tab="perfil">
           <ion-icon name="person-circle"></ion-icon>
           <ion-label>Perfil</ion-label>
@@ -41,4 +55,6 @@ import { SyncService } from '../../core/sync.service';
 })
 export class TabsPage {
   readonly sync = inject(SyncService);
+  /** Punto rojo en la pestaña mientras se están leyendo los sensores. */
+  readonly motion = inject(MotionService);
 }

@@ -80,6 +80,18 @@
       {{ sync.isSyncing() ? 'Sincronizando...' : 'Sincronizar ahora' }}
     </ion-button>
 
+    <!-- Reglas de contexto: la app cambia según conexión, zona, clima, batería y traslado -->
+    <h2 class="section-title">Contexto</h2>
+    <ion-list class="card-list">
+      <ion-item routerLink="/tabs/perfil/contexto" detail>
+        <ion-icon slot="start" name="git-branch" color="primary"></ion-icon>
+        <ion-label>
+          <h3>Contexto y reglas</h3>
+          <p>Reglas activas: {{ activeRules() || 'ninguna' }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
     <!-- Servidor (útil al instalar la app en un celular) -->
     <h2 class="section-title">Servidor</h2>
     <div class="card">
